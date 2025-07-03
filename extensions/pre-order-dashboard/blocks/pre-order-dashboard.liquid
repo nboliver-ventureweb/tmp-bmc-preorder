@@ -1,10 +1,10 @@
-{% comment %} TODO - add pre-order conditions {% endcomment %}
+{% comment %} TODO - add pre-order conditions and move app root into if statement {% endcomment %}
 {% assign customer_can_preorder = customer %}
 
-{% if customer_can_preorder or request.design_mode %}
-  {%- render 'vite-tag' with '@/main.tsx' -%}
+{%- render 'vite-tag' with '@/main.tsx' -%}
+<div id="root"></div>
 
-  <div id="root"></div>
+{% if customer_can_preorder or request.design_mode %}
 {% else %}
   <div>
     {{ block.settings.ineligible_text }}
