@@ -1,0 +1,32 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
+name = "bmc-b2b-preorder-app"
+handle = "bmc-b2b-preorder-app"
+application_url = "https://cheats-diet-underlying-subscribe.trycloudflare.com"
+embedded = true
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2025-04"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/webhooks/app/uninstalled"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products"
+
+[auth]
+redirect_urls = ["https://cheats-diet-underlying-subscribe.trycloudflare.com/auth/callback", "https://cheats-diet-underlying-subscribe.trycloudflare.com/auth/shopify/callback", "https://cheats-diet-underlying-subscribe.trycloudflare.com/api/auth/callback"]
+
+[pos]
+embedded = false
