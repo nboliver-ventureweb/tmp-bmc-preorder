@@ -3,30 +3,35 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://ensuring-advance-plays-ray.trycloudflare.com"
+application_url = "https://theorem-treasurer-nevada-doom.trycloudflare.com"
 embedded = true
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
+include_config_on_deploy = true
 
 [webhooks]
 api_version = "2025-04"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/uninstalled" ]
-  uri = "/webhooks/app/uninstalled"
-
-  [[webhooks.subscriptions]]
   topics = [ "app/scopes_update" ]
   uri = "/webhooks/app/scopes_update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/webhooks/app/uninstalled"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://ensuring-advance-plays-ray.trycloudflare.com/auth/callback", "https://ensuring-advance-plays-ray.trycloudflare.com/auth/shopify/callback", "https://ensuring-advance-plays-ray.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://theorem-treasurer-nevada-doom.trycloudflare.com/auth/callback", "https://theorem-treasurer-nevada-doom.trycloudflare.com/auth/shopify/callback", "https://theorem-treasurer-nevada-doom.trycloudflare.com/api/auth/callback"]
+
+[app_proxy]
+url = "https://theorem-treasurer-nevada-doom.trycloudflare.com/apps/pre-order"
+subpath = "pre-order"
+prefix = "apps"
 
 [pos]
 embedded = false
