@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://cheats-diet-underlying-subscribe.trycloudflare.com"
+application_url = "https://ensuring-advance-plays-ray.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,7 +26,7 @@ api_version = "2025-04"
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://cheats-diet-underlying-subscribe.trycloudflare.com/auth/callback", "https://cheats-diet-underlying-subscribe.trycloudflare.com/auth/shopify/callback", "https://cheats-diet-underlying-subscribe.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://ensuring-advance-plays-ray.trycloudflare.com/auth/callback", "https://ensuring-advance-plays-ray.trycloudflare.com/auth/shopify/callback", "https://ensuring-advance-plays-ray.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false

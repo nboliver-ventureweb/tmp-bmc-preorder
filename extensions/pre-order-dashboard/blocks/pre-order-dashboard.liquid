@@ -1,0 +1,37 @@
+{%- render 'vite-tag' with '@/main.tsx' -%}
+
+<script type='application/json' id='pre-order-dashboard-settings'>
+  {
+    "collection": {{ block.settings.collection.handle | json }}
+  }
+</script>
+
+<div id='root'></div>
+
+{% comment %} TODO - add pre-order conditions and move app root into if statement {% endcomment %}
+{% comment %}
+  {% assign customer_can_preorder = customer %}
+
+  {% if customer_can_preorder or request.design_mode %}
+  {% else %}
+    <div>
+      {{ block.settings.ineligible_text }}
+    </div>
+  {% endif %}
+{% endcomment %}
+
+{% schema %}
+{
+  "name": "Pre Order Dashboard",
+  "target": "section",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "richtext",
+      "id": "ineligible_text",
+      "label": "Ineligible customer text",
+      "default": "<p>Please contact us to request access.</p>"
+    }
+  ]
+}
+{% endschema %}
