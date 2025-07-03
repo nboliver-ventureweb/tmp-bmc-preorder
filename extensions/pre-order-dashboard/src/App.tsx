@@ -1,20 +1,15 @@
-import { useState } from "react";
-import "./App.css";
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0);
+interface AppProps {
+  settings: {
+    collection: string;
+  };
+}
 
+function App({ settings }: AppProps) {
   return (
     <>
-      <h1 className="bg-red-50">Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
+      <h1>Collection: {settings.collection}</h1>
     </>
   );
 }

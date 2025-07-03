@@ -1,15 +1,24 @@
-{% comment %} TODO - add pre-order conditions and move app root into if statement {% endcomment %}
-{% assign customer_can_preorder = customer %}
-
 {%- render 'vite-tag' with '@/main.tsx' -%}
-<div id="root"></div>
 
-{% if customer_can_preorder or request.design_mode %}
-{% else %}
-  <div>
-    {{ block.settings.ineligible_text }}
-  </div>
-{% endif %}
+<script type='application/json' id='pre-order-dashboard-settings'>
+  {
+    "collection": {{ block.settings.collection.handle | json }}
+  }
+</script>
+
+<div id='root'></div>
+
+{% comment %} TODO - add pre-order conditions and move app root into if statement {% endcomment %}
+{% comment %}
+  {% assign customer_can_preorder = customer %}
+
+  {% if customer_can_preorder or request.design_mode %}
+  {% else %}
+    <div>
+      {{ block.settings.ineligible_text }}
+    </div>
+  {% endif %}
+{% endcomment %}
 
 {% schema %}
 {
