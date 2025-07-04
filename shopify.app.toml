@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://exhibition-psychiatry-leads-catalyst.trycloudflare.com"
+application_url = "https://basket-electricity-vs-tested.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,10 +26,10 @@ api_version = "2025-04"
 scopes = "write_products,write_app_proxy,read_customers"
 
 [auth]
-redirect_urls = ["https://exhibition-psychiatry-leads-catalyst.trycloudflare.com/auth/callback", "https://exhibition-psychiatry-leads-catalyst.trycloudflare.com/auth/shopify/callback", "https://exhibition-psychiatry-leads-catalyst.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://basket-electricity-vs-tested.trycloudflare.com/auth/callback", "https://basket-electricity-vs-tested.trycloudflare.com/auth/shopify/callback", "https://basket-electricity-vs-tested.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://exhibition-psychiatry-leads-catalyst.trycloudflare.com/apps/pre-order"
+url = "https://basket-electricity-vs-tested.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 
