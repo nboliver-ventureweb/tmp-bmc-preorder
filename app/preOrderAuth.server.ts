@@ -4,7 +4,7 @@ export const authCustomerFromRequest = (request: Request) => {
   const url = new URL(request.url);
   const customerId = url.searchParams.get('logged_in_customer_id');
   if (!customerId) {
-    throw new Response('Not Found', { status: 404 });
+    throw Response.json('Not Found', { status: 404 });
   }
   //TODO - Authorize customer after inspecting metafield data.
 

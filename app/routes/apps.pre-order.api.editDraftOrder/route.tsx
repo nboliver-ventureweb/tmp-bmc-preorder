@@ -5,7 +5,7 @@ import { authCustomerFromRequest } from 'app/preOrderAuth.server';
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
   if (!admin) {
-    throw new Response('Unauthorized', { status: 401 });
+    throw Response.json('Unauthorized', { status: 401 });
   }
 
   const customerGid = authCustomerFromRequest(request);
