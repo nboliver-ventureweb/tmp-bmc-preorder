@@ -3,6 +3,16 @@
 /* eslint-disable */
 import type * as AdminTypes from './admin.types';
 
+export type GetCustomerQueryVariables = AdminTypes.Exact<{
+  id: AdminTypes.Scalars['ID']['input'];
+}>;
+
+
+export type GetCustomerQuery = { customer?: AdminTypes.Maybe<(
+    Pick<AdminTypes.Customer, 'id' | 'tags'>
+    & { defaultEmailAddress?: AdminTypes.Maybe<Pick<AdminTypes.CustomerEmailAddress, 'emailAddress'>>, metafields: { nodes: Array<Pick<AdminTypes.Metafield, 'key' | 'namespace' | 'ownerType' | 'type' | 'value' | 'jsonValue'>> } }
+  )> };
+
 export type PopulateProductMutationVariables = AdminTypes.Exact<{
   product: AdminTypes.ProductCreateInput;
 }>;
@@ -22,6 +32,7 @@ export type ShopifyRemixTemplateUpdateVariantMutationVariables = AdminTypes.Exac
 export type ShopifyRemixTemplateUpdateVariantMutation = { productVariantsBulkUpdate?: AdminTypes.Maybe<{ productVariants?: AdminTypes.Maybe<Array<Pick<AdminTypes.ProductVariant, 'id' | 'price' | 'barcode' | 'createdAt'>>> }> };
 
 interface GeneratedQueryTypes {
+  "\n  #graphql\n  query GetCustomer($id: ID!) {\n    customer(id: $id) {\n      id\n      tags\n      defaultEmailAddress {\n        emailAddress\n      }\n      metafields(first: 50) {\n        nodes {\n          key\n          namespace\n          ownerType\n          type\n          value\n          jsonValue\n        }\n      }\n    }\n  }\n": {return: GetCustomerQuery, variables: GetCustomerQueryVariables},
 }
 
 interface GeneratedMutationTypes {

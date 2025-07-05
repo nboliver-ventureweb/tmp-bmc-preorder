@@ -1,36 +1,51 @@
 import { type AdminApiContextWithoutRest } from 'node_modules/@shopify/shopify-app-remix/dist/ts/server/clients';
-import * as z from 'zod/v4';
-import { MetafieldSchema } from './lib/schemas';
+import { type GetCustomerQuery } from './types/admin.generated.d';
 import { getGIDFromId } from './lib/utils';
 import { CUSTOMER_QUERY } from './lib/queries';
+import {
+  apiErrorResponse,
+  type ApiErrorResponseType,
+} from './lib/httpUtils.server';
+import { type ApiResponseStatus } from './lib/constants';
+import { NullDataError } from './lib/errors';
 
-const AuthCustomerResponseSchema = z.object({
-  id: z.string(),
-  email: z.email(),
-  metafields: z.array(MetafieldSchema),
-});
+export type CustomerResponseType = {
+  status: ApiResponseStatus;
+  customer: NonNullable<GetCustomerQuery['customer']>;
+};
 
-type AuthorizedCustomerResponseType = z.infer<
-  typeof AuthCustomerResponseSchema
->;
+type AuthorizedCustomerResponse = CustomerResponseType | ApiErrorResponseType;
 
 export const authCustomerFromRequest = async (
   adminApi: AdminApiContextWithoutRest,
   request: Request,
-) => {
+): Promise<AuthorizedCustomerResponse> => {
   const url = new URL(request.url);
   const customerId = url.searchParams.get('logged_in_customer_id');
   if (!customerId) {
-    throw Response.json('Not Found', { status: 404 });
+    return apiErrorResponse(new Error('Customer ID is required.'), 400);
   }
   //TODO - Authorize customer after inspecting metafield data.
-  const response = await adminApi.graphql(CUSTOMER_QUERY, {
-    variables: {
-      id: getGIDFromId(customerId, 'Customer'),
-    },
-  });
+  try {
+    const response = await adminApi.graphql(CUSTOMER_QUERY, {
+      variables: {
+        id: getGIDFromId(customerId, 'Customer'),
+      },
+    });
 
-  const { data } = await response.json();
+    const { data } = await response.json();
+    if (!data?.customer) {
+      return apiErrorResponse(
+        new NullDataError(`Customer ID ${customerId} not found.`),
+        404,
+      );
+    }
 
-  return data;
+    return {
+      status: 'success',
+      customer: data.customer,
+    };
+  } catch (err) {
+    return apiErrorResponse(err as Error, 400);
+  }
 };

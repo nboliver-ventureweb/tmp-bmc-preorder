@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://commission-leader-bonus-finder.trycloudflare.com"
+application_url = "https://frog-everyone-del-appearance.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,10 +26,10 @@ api_version = "2025-04"
 scopes = "write_products,write_app_proxy,read_customers"
 
 [auth]
-redirect_urls = ["https://commission-leader-bonus-finder.trycloudflare.com/auth/callback", "https://commission-leader-bonus-finder.trycloudflare.com/auth/shopify/callback", "https://commission-leader-bonus-finder.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://frog-everyone-del-appearance.trycloudflare.com/auth/callback", "https://frog-everyone-del-appearance.trycloudflare.com/auth/shopify/callback", "https://frog-everyone-del-appearance.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://commission-leader-bonus-finder.trycloudflare.com"
+url = "https://frog-everyone-del-appearance.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 
