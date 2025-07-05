@@ -8,7 +8,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     throw Response.json('Unauthorized', { status: 401 });
   }
 
-  const customerGid = authCustomerFromRequest(request);
+  const customerGid = await authCustomerFromRequest(admin, request);
 
   return { customerGid };
 };
