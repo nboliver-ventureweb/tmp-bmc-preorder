@@ -1,5 +1,9 @@
 import * as z from 'zod/v4';
 
+export const METAFIELD_OWNERTYPE_CUSTOMER = 'CUSTOMER';
+export const METAFIELD_NAMESPACE_CUSTOM = 'custom';
+export const METAFIELD_KEY_CONTACTID = 'contactid';
+
 const API_RESPONSE_STATUS = ['success', 'failure'] as const;
 const ApiResponseSchema = z.enum(API_RESPONSE_STATUS);
 

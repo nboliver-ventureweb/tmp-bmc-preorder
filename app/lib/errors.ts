@@ -9,32 +9,21 @@ type ErrorDetail = {
   message: string;
 };
 
-class CustomErrorBase extends Error {
-  constructor({
-    name,
-    message,
-    cause,
-  }: {
-    name: CustomErrorClassType;
-    message: string;
-    cause?: any;
-  }) {
-    super(message, { cause });
+export class NullDataError extends Error {
+  name: CustomErrorClassType;
+
+  constructor(message: string, options?: { cause?: any }) {
+    super(message, options);
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, CustomErrorBase);
+      Error.captureStackTrace(this, NullDataError);
     }
 
-    this.name = name;
+    this.name = 'NULL_DATA_ERROR';
   }
 }
 
-export class NullDataError extends CustomErrorBase {
-  constructor(message: string, options?: { cause?: any }) {
-    super({ name: 'NULL_DATA_ERROR', message, ...options });
-  }
-}
-
-export class ValidationError extends CustomErrorBase {
+export class ValidationError extends Error {
+  name: CustomErrorClassType;
   details: ErrorDetail[];
 
   constructor(
@@ -42,8 +31,12 @@ export class ValidationError extends CustomErrorBase {
     details: ErrorDetail[] = [],
     options?: { cause?: any },
   ) {
-    super({ name: 'VALIDATION_ERROR', message, ...options });
+    super(message, options);
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, ValidationError);
+    }
 
+    this.name = 'VALIDATION_ERROR';
     this.details = details;
   }
 }

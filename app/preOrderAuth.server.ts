@@ -1,5 +1,4 @@
 import { type AdminApiContextWithoutRest } from 'node_modules/@shopify/shopify-app-remix/dist/ts/server/clients';
-import { type GetCustomerQuery } from './types/admin.generated.d';
 import { getGIDFromId } from './lib/utils';
 import { CUSTOMER_QUERY } from './lib/queries';
 import {
@@ -8,10 +7,12 @@ import {
 } from './lib/httpUtils.server';
 import { type ApiResponseStatus } from './lib/constants';
 import { NullDataError } from './lib/errors';
+import { type CustomerQueryType } from './lib/schemas';
+import { authCustomer } from './lib/authorizeCustomer';
 
-export type CustomerResponseType = {
+type CustomerResponseType = {
   status: ApiResponseStatus;
-  customer: NonNullable<GetCustomerQuery['customer']>;
+  customer: CustomerQueryType;
 };
 
 type AuthorizedCustomerResponse = CustomerResponseType | ApiErrorResponseType;
@@ -25,7 +26,7 @@ export const authCustomerFromRequest = async (
   if (!customerId) {
     return apiErrorResponse(new Error('Customer ID is required.'), 400);
   }
-  //TODO - Authorize customer after inspecting metafield data.
+
   try {
     const response = await adminApi.graphql(CUSTOMER_QUERY, {
       variables: {
@@ -41,9 +42,14 @@ export const authCustomerFromRequest = async (
       );
     }
 
+    const authResult = authCustomer(data.customer);
+    if (!authResult) {
+      return apiErrorResponse(new Error('Unauthorized'), 401);
+    }
+
     return {
       status: 'success',
-      customer: data.customer,
+      customer: authResult,
     };
   } catch (err) {
     return apiErrorResponse(err as Error, 400);
