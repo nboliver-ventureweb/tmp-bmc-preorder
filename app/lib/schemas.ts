@@ -1,8 +1,10 @@
 import * as z from 'zod/v4';
+import { getUnixTime, fromUnixTime } from 'date-fns';
 import { MetafieldOwnerType } from '../types/admin.types.d';
 import { type GetCustomerQuery } from '../types/admin.generated.d';
+import { getGIDFromId } from './utils';
 
-export const MetafieldSchema = z.object({
+const MetafieldSchema = z.object({
   key: z.string(),
   namespace: z.string(),
   type: z.string(),
@@ -11,5 +13,25 @@ export const MetafieldSchema = z.object({
   jsonValue: z.json(),
 });
 
+const DraftOrderItemSchema = z.object({
+  variantId: z
+    .string()
+    .pipe(z.transform((val) => getGIDFromId(val, 'ProductVariant'))),
+  qty: z.number().nonnegative(),
+});
+const DraftOrderItemsSchema = z.array(DraftOrderItemSchema);
+
+const PreorderSingleRequestSchema = z.object({
+  startDate: z.iso
+    .date()
+    .pipe(z.transform((val) => fromUnixTime(getUnixTime(new Date(val))))),
+  priority: z.number().nonnegative(),
+  windowLabel: z.string(),
+  items: DraftOrderItemsSchema,
+});
+export const PreOrderRequestSchema = z.array(PreorderSingleRequestSchema);
+
 export type MetafieldType = z.infer<typeof MetafieldSchema>;
 export type CustomerQueryType = NonNullable<GetCustomerQuery['customer']>;
+export type DraftOrderItemType = z.infer<typeof DraftOrderItemSchema>;
+export type PreOrderRequestType = z.infer<typeof PreOrderRequestSchema>;
