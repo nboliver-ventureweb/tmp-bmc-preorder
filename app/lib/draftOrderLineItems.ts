@@ -1,8 +1,4 @@
-import {
-  addMonths,
-  startOfMonth,
-  isEqual,
-} from 'date-fns';
+import { addMonths, startOfMonth, isEqual } from 'date-fns';
 
 type LineItemSplitQtyType = (qty: number) => number;
 
@@ -38,21 +34,22 @@ const evenSplitQty: LineItemSplitQtyType = (qty) => (qty - 1) / 2;
 const oddSplitQty: LineItemSplitQtyType = (qty) => qty / 2;
 const oddSplitByTwoQty: LineItemSplitQtyType = (qty) => (qty - 2) / 2;
 
-const monthlyOrderRange = (
+export const monthlyOrderRange = (
   dateParam: Date,
   limit = 3,
 ): OrderWindowRangeType => {
   const startDate = startOfMonth(dateParam);
-  const endDate = addMonths(startDate, limit);
-  const result = [] as Array<Date>;
+  const mLimit = limit > 1 ? limit - 1 : 1;
+  const endDate = addMonths(startDate, mLimit);
 
   const getRange = () => {
+    const result = [] as Array<Date>;
     let next = startDate;
     do {
       result.push(next);
 
       next = addMonths(next, 1);
-    } while (startDate <= endDate);
+    } while (next <= endDate);
 
     return result;
   };
@@ -64,7 +61,7 @@ const monthlyOrderRange = (
   };
 };
 
-const monthlyOrderRangeByQty = (
+export const monthlyOrderRangeByQty = (
   orderRange: OrderWindowRangeType,
   qty: number,
 ): OrderWindowRangeType => {
@@ -85,7 +82,7 @@ const monthlyOrderRangeByQty = (
   };
 };
 
-const getSlotPosition = (
+export const getSlotPosition = (
   orderRange: OrderWindowRangeType,
 ): LineItemSlotPositionType => {
   const getPosition = (sDate: Date) =>
@@ -98,7 +95,7 @@ const getSlotPosition = (
   };
 };
 
-const lineItemMonthlySlot = (
+export const lineItemMonthlySlot = (
   startDate: Date,
   slotParam: LineItemSlotPositionType,
 ): LineItemSlotType => {

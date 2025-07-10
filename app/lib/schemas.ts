@@ -1,5 +1,5 @@
 import * as z from 'zod/v4';
-import { getUnixTime, fromUnixTime } from 'date-fns';
+import { UTCDate } from '@date-fns/utc';
 import { MetafieldOwnerType } from '../types/admin.types.d';
 import { type GetCustomerQuery } from '../types/admin.generated.d';
 import { getGIDFromId } from './utils';
@@ -22,9 +22,7 @@ const DraftOrderItemSchema = z.object({
 const DraftOrderItemsSchema = z.array(DraftOrderItemSchema);
 
 const PreorderSingleRequestSchema = z.object({
-  startDate: z.iso
-    .date()
-    .pipe(z.transform((val) => fromUnixTime(getUnixTime(new Date(val))))),
+  startDate: z.iso.date().pipe(z.transform((val) => new UTCDate(val))),
   priority: z.number().nonnegative(),
   windowLabel: z.string(),
   items: DraftOrderItemsSchema,
@@ -33,5 +31,4 @@ export const PreOrderRequestSchema = z.array(PreorderSingleRequestSchema);
 
 export type MetafieldType = z.infer<typeof MetafieldSchema>;
 export type CustomerQueryType = NonNullable<GetCustomerQuery['customer']>;
-export type DraftOrderItemType = z.infer<typeof DraftOrderItemSchema>;
 export type PreOrderRequestType = z.infer<typeof PreOrderRequestSchema>;

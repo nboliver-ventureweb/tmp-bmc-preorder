@@ -9,6 +9,12 @@ import {
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
 import { PreOrderRequestSchema } from '../../lib/schemas';
+import {
+  monthlyOrderRange,
+  monthlyOrderRangeByQty,
+  getSlotPosition,
+  lineItemMonthlySlot,
+} from '../../lib/draftOrderLineItems';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -21,7 +27,50 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     throw (customerGid as ApiErrorResponseType).asResponse();
   }
 
-  return customerGid;
+  // TESTING Payload.
+  const testPayload = PreOrderRequestSchema.parse([
+    {
+      startDate: '2025-07-01',
+      priority: 1,
+      windowLabel: 'W1',
+      items: [
+        {
+          variantId: '46719279923387',
+          qty: 1,
+        },
+        {
+          variantId: '46719279956155',
+          qty: 2,
+        },
+        {
+          variantId: '46719279988923',
+          qty: 10,
+        },
+      ],
+    },
+  ]);
+
+  const mDateRange = testPayload.map(({ startDate, items }) => {
+    const orderDateRange = monthlyOrderRange(startDate);
+    return items.map(({ qty }) => {
+      const qtyDateRange = monthlyOrderRangeByQty(orderDateRange, qty);
+
+      return qtyDateRange.getRange().map((dItem) => {
+        const lineItemSlot = lineItemMonthlySlot(
+          dItem,
+          getSlotPosition(qtyDateRange),
+        );
+
+        return {
+          ...lineItemSlot,
+          slotQty: lineItemSlot.getSlotQty(qty),
+        };
+      });
+    });
+  });
+
+  // return {customerGid, testPayload, mDateRange};
+  return { testPayload, mDateRange };
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
