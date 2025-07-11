@@ -9,12 +9,7 @@ import {
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
 import { PreOrderRequestSchema } from '../../lib/schemas';
-import {
-  monthlyOrderRange,
-  monthlyOrderRangeByQty,
-  getSlotPosition,
-  lineItemMonthlySlot,
-} from '../../lib/draftOrderLineItems';
+import { getRequestedLineItems } from '../../lib/draftOrderLineItems';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -31,7 +26,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const testPayload = PreOrderRequestSchema.parse([
     {
       startDate: '2025-07-01',
-      priority: 1,
+      priority: 75,
       windowLabel: 'W1',
       items: [
         {
@@ -50,22 +45,15 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     },
   ]);
 
-  const mDateRange = testPayload.map(({ startDate, items }) => {
-    const orderDateRange = monthlyOrderRange(startDate);
-    return items.map(({ qty }) => {
-      const qtyDateRange = monthlyOrderRangeByQty(orderDateRange, qty);
+  const mDateRange = testPayload.map(({ startDate, items, priority }) => {
+    return items.map((item) => {
+      const result = {};
+      const mData = getRequestedLineItems({ startDate, priority }, item);
+      for (const [k, v] of mData) {
+        result[k] = v;
+      }
 
-      return qtyDateRange.getRange().map((dItem) => {
-        const lineItemSlot = lineItemMonthlySlot(
-          dItem,
-          getSlotPosition(qtyDateRange),
-        );
-
-        return {
-          ...lineItemSlot,
-          slotQty: lineItemSlot.getSlotQty(qty),
-        };
-      });
+      return result;
     });
   });
 

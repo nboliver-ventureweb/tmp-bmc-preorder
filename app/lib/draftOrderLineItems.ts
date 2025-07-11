@@ -1,4 +1,16 @@
-import { addMonths, startOfMonth, isEqual } from 'date-fns';
+import {
+  addMonths,
+  startOfMonth,
+  isEqual,
+  startOfDay,
+  setDate,
+  addMinutes,
+} from 'date-fns';
+
+import {
+  type DraftOrderItemType,
+  type PreorderSingleRequestType,
+} from './schemas';
 
 type LineItemSplitQtyType = (qty: number) => number;
 
@@ -14,6 +26,17 @@ type LineItemSlotType = {
   slotPosition: number;
   slotDate: Date;
   getSlotQty: LineItemSplitQtyType;
+};
+
+type RequestedDateType = (param: Date) => Date;
+
+type RequestedLineItemType = {
+  variantId: DraftOrderItemType['variantId'];
+  totalQty: DraftOrderItemType['qty'];
+  items: Array<{
+    slot: LineItemSlotType;
+    requestedDate: RequestedDateType;
+  }>;
 };
 
 const getSingleUnitQty: LineItemSplitQtyType = (_qty) => 1;
@@ -118,4 +141,63 @@ export const lineItemMonthlySlot = (
     slotPosition: position,
     getSlotQty,
   };
+};
+
+export const lineItemRequestedDate = (
+  lineItemSlot: LineItemSlotType,
+): RequestedDateType => {
+  return function (orderWindowDate) {
+    return startOfDay(setDate(orderWindowDate, lineItemSlot.slotPosition));
+  };
+};
+
+export const lineItemRequestedDateWithPriority = (
+  priority: number,
+  requestedDate: RequestedDateType,
+): RequestedDateType => {
+  return function (orderWindowDate) {
+    if (priority < 1) {
+      return orderWindowDate;
+    }
+
+    return addMinutes(requestedDate(orderWindowDate), priority);
+  };
+};
+
+export const getRequestedLineItems = (
+  {
+    startDate,
+    priority,
+  }: Pick<PreorderSingleRequestType, 'startDate' | 'priority'>,
+  { variantId, qty: totalQty }: DraftOrderItemType,
+): Map<DraftOrderItemType['variantId'], RequestedLineItemType> => {
+  const orderRange = monthlyOrderRangeByQty(
+    monthlyOrderRange(startDate),
+    totalQty,
+  );
+  const slotPosition = getSlotPosition(orderRange);
+
+  return orderRange.getRange().reduce(
+    (acc, next) => {
+      const slot = lineItemMonthlySlot(next, slotPosition);
+      const requestedDate = lineItemRequestedDateWithPriority(
+        priority,
+        lineItemRequestedDate(slot),
+      );
+
+      const mEntry =
+        acc.get(variantId) ??
+        ({ variantId, totalQty } as RequestedLineItemType);
+      const { items = [] } = mEntry;
+      items.push({
+        slot,
+        requestedDate,
+      });
+
+      acc.set(variantId, { ...mEntry, items });
+
+      return acc;
+    },
+    new Map() as Map<DraftOrderItemType['variantId'], RequestedLineItemType>,
+  );
 };

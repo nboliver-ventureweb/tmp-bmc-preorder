@@ -31,4 +31,8 @@ export const PreOrderRequestSchema = z.array(PreorderSingleRequestSchema);
 
 export type MetafieldType = z.infer<typeof MetafieldSchema>;
 export type CustomerQueryType = NonNullable<GetCustomerQuery['customer']>;
+export type DraftOrderItemType = z.infer<typeof DraftOrderItemSchema>;
+export type PreorderSingleRequestType = z.infer<
+  typeof PreorderSingleRequestSchema
+>;
 export type PreOrderRequestType = z.infer<typeof PreOrderRequestSchema>;
