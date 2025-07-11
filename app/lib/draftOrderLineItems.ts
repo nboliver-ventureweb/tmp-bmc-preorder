@@ -7,10 +7,7 @@ import {
   addMinutes,
 } from 'date-fns';
 
-import {
-  type DraftOrderItemType,
-  type PreorderSingleRequestType,
-} from './schemas';
+import { type DraftOrderItemType } from './schemas';
 
 type LineItemSplitQtyType = (qty: number) => number;
 
@@ -39,6 +36,13 @@ type RequestedLineItemType = {
   }>;
 };
 
+type RequestedLineItemParams = Pick<DraftOrderItemType, 'variantId'> & {
+  totalQty: DraftOrderItemType['qty'];
+  orderWindowRange: OrderWindowRangeType;
+  getLineItemSlot: (param: Date) => LineItemSlotType;
+  getRequestedDate: (slot: LineItemSlotType) => RequestedDateType;
+};
+
 const getSingleUnitQty: LineItemSplitQtyType = (_qty) => 1;
 const getMultiUnitQty = (
   splitEven: LineItemSplitQtyType,
@@ -56,6 +60,65 @@ const getMultiUnitQty = (
 const evenSplitQty: LineItemSplitQtyType = (qty) => (qty - 1) / 2;
 const oddSplitQty: LineItemSplitQtyType = (qty) => qty / 2;
 const oddSplitByTwoQty: LineItemSplitQtyType = (qty) => (qty - 2) / 2;
+
+const getSlotPosition = (
+  orderRange: OrderWindowRangeType,
+): LineItemSlotPositionType => {
+  const getPosition = (sDate: Date) =>
+    orderRange.getRange().findIndex((sItem) => isEqual(sDate, sItem));
+
+  return function (slotDate) {
+    const position = getPosition(slotDate);
+
+    return position >= 0 ? position + 1 : 1;
+  };
+};
+
+const lineItemMonthlySlot = (
+  startDate: Date,
+  slotParam: LineItemSlotPositionType,
+): LineItemSlotType => {
+  const slotDate = startOfMonth(startDate);
+  const position = slotParam(slotDate);
+
+  const getSlotQty = (qty: number) => {
+    switch (position) {
+      case 1:
+        return getSingleUnitQty(1);
+      case 2:
+        return getMultiUnitQty(evenSplitQty, oddSplitQty)(qty);
+      default:
+        return getMultiUnitQty(evenSplitQty, oddSplitByTwoQty)(qty);
+    }
+  };
+
+  return {
+    slotDate,
+    slotPosition: position,
+    getSlotQty,
+  };
+};
+
+const lineItemRequestedDate = (
+  lineItemSlot: LineItemSlotType,
+): RequestedDateType => {
+  return function (orderWindowDate) {
+    return startOfDay(setDate(orderWindowDate, lineItemSlot.slotPosition));
+  };
+};
+
+const lineItemRequestedDateWithPriority = (
+  priority: number,
+  requestedDate: RequestedDateType,
+): RequestedDateType => {
+  return function (orderWindowDate) {
+    if (priority < 1) {
+      return orderWindowDate;
+    }
+
+    return addMinutes(requestedDate(orderWindowDate), priority);
+  };
+};
 
 export const monthlyOrderRange = (
   dateParam: Date,
@@ -105,85 +168,36 @@ export const monthlyOrderRangeByQty = (
   };
 };
 
-export const getSlotPosition = (
-  orderRange: OrderWindowRangeType,
-): LineItemSlotPositionType => {
-  const getPosition = (sDate: Date) =>
-    orderRange.getRange().findIndex((sItem) => isEqual(sDate, sItem));
+export const getMonthlyOrderWindowRequestParams = (
+  windowRange: OrderWindowRangeType,
+  { variantId, qty: totalQty }: DraftOrderItemType,
+  priority: number,
+): RequestedLineItemParams => {
+  const orderWindowRange = monthlyOrderRangeByQty(windowRange, totalQty);
 
-  return function (slotDate) {
-    const position = getPosition(slotDate);
+  const getLineItemSlot = (slotDate: Date) =>
+    lineItemMonthlySlot(slotDate, getSlotPosition(orderWindowRange));
 
-    return position >= 0 ? position + 1 : 1;
-  };
-};
-
-export const lineItemMonthlySlot = (
-  startDate: Date,
-  slotParam: LineItemSlotPositionType,
-): LineItemSlotType => {
-  const slotDate = startOfMonth(startDate);
-  const position = slotParam(slotDate);
-
-  const getSlotQty = (qty: number) => {
-    switch (position) {
-      case 1:
-        return getSingleUnitQty(1);
-      case 2:
-        return getMultiUnitQty(evenSplitQty, oddSplitQty)(qty);
-      default:
-        return getMultiUnitQty(evenSplitQty, oddSplitByTwoQty)(qty);
-    }
-  };
+  const getRequestedDate = (slot: LineItemSlotType) =>
+    lineItemRequestedDateWithPriority(priority, lineItemRequestedDate(slot));
 
   return {
-    slotDate,
-    slotPosition: position,
-    getSlotQty,
-  };
-};
-
-export const lineItemRequestedDate = (
-  lineItemSlot: LineItemSlotType,
-): RequestedDateType => {
-  return function (orderWindowDate) {
-    return startOfDay(setDate(orderWindowDate, lineItemSlot.slotPosition));
-  };
-};
-
-export const lineItemRequestedDateWithPriority = (
-  priority: number,
-  requestedDate: RequestedDateType,
-): RequestedDateType => {
-  return function (orderWindowDate) {
-    if (priority < 1) {
-      return orderWindowDate;
-    }
-
-    return addMinutes(requestedDate(orderWindowDate), priority);
+    variantId,
+    totalQty,
+    orderWindowRange,
+    getLineItemSlot,
+    getRequestedDate,
   };
 };
 
 export const getRequestedLineItems = (
-  {
-    startDate,
-    priority,
-  }: Pick<PreorderSingleRequestType, 'startDate' | 'priority'>,
-  { variantId, qty: totalQty }: DraftOrderItemType,
-): Map<DraftOrderItemType['variantId'], RequestedLineItemType> => {
-  const orderRange = monthlyOrderRangeByQty(
-    monthlyOrderRange(startDate),
-    totalQty,
-  );
-  const slotPosition = getSlotPosition(orderRange);
-
-  return orderRange.getRange().reduce(
+  params: RequestedLineItemParams,
+): Map<DraftOrderItemType['variantId'], RequestedLineItemType> =>
+  params.orderWindowRange.getRange().reduce(
     (acc, next) => {
-      const slot = lineItemMonthlySlot(next, slotPosition);
-      const requestedDate = lineItemRequestedDateWithPriority(
-        priority,
-        lineItemRequestedDate(slot),
-      );
+      const { variantId, totalQty } = params;
+      const slot = params.getLineItemSlot(next);
+      const requestedDate = params.getRequestedDate(slot);
 
       const mEntry =
         acc.get(variantId) ??
@@ -200,4 +214,3 @@ export const getRequestedLineItems = (
     },
     new Map() as Map<DraftOrderItemType['variantId'], RequestedLineItemType>,
   );
-};

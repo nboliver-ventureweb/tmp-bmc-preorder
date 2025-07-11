@@ -9,7 +9,11 @@ import {
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
 import { PreOrderRequestSchema } from '../../lib/schemas';
-import { getRequestedLineItems } from '../../lib/draftOrderLineItems';
+import {
+  getRequestedLineItems,
+  getMonthlyOrderWindowRequestParams,
+  monthlyOrderRange,
+} from '../../lib/draftOrderLineItems';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -48,7 +52,13 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const mDateRange = testPayload.map(({ startDate, items, priority }) => {
     return items.map((item) => {
       const result = {};
-      const mData = getRequestedLineItems({ startDate, priority }, item);
+      const mData = getRequestedLineItems(
+        getMonthlyOrderWindowRequestParams(
+          monthlyOrderRange(startDate),
+          item,
+          priority,
+        ),
+      );
       for (const [k, v] of mData) {
         result[k] = v;
       }
