@@ -1,9 +1,13 @@
+import { type MetafieldOwnerType } from 'app/types/admin.types';
 import {
   METAFIELD_KEY_CONTACTID,
+  METAFIELD_KEY_PREORDER_PRIORITY,
   METAFIELD_NAMESPACE_CUSTOM,
+  METAFIELD_OWNERTYPE_COMPANY,
   METAFIELD_OWNERTYPE_CUSTOMER,
 } from './constants';
 import { type CustomerQueryType } from './schemas';
+import { checkMetafieldValue } from './utils';
 
 type HandlerFn<T> = (param: T) => T | null;
 
@@ -44,7 +48,7 @@ const createAuthHandler = <T extends CustomerQueryType>(
   };
 };
 
-const emailFieldHandler = createAuthHandler((customer) => {
+const emailFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
   if (!customer.defaultEmailAddress?.emailAddress) {
     return null;
   }
@@ -52,27 +56,61 @@ const emailFieldHandler = createAuthHandler((customer) => {
   return customer;
 });
 
-const sapFieldHandler = createAuthHandler((customer) => {
-  if (!customer.metafields.nodes.length) {
+const sapFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
+  if (!customer.metafield) {
     return null;
   }
 
-  const sapMetaField = customer.metafields.nodes.find(
-    ({ key, namespace, ownerType, value }) =>
-      namespace === METAFIELD_NAMESPACE_CUSTOM &&
-      key === METAFIELD_KEY_CONTACTID &&
-      ownerType === METAFIELD_OWNERTYPE_CUSTOMER &&
-      value !== '',
-  );
-  if (!sapMetaField) {
+  if (
+    !checkMetafieldValue(
+      {
+        namespace: METAFIELD_NAMESPACE_CUSTOM,
+        key: METAFIELD_KEY_CONTACTID,
+        ownerType: METAFIELD_OWNERTYPE_CUSTOMER as MetafieldOwnerType,
+        cb: (value) => value !== '',
+      },
+      customer.metafield,
+    )
+  ) {
     return null;
   }
 
   return customer;
 });
 
+const preOrderPriorityFieldHandler = createAuthHandler<CustomerQueryType>(
+  (customer) => {
+    if (!customer.companyContactProfiles.length) {
+      return null;
+    }
+
+    const [firstItem] = customer.companyContactProfiles;
+    if (!firstItem.company.metafield) {
+      return null;
+    }
+
+    if (
+      !checkMetafieldValue(
+        {
+          namespace: METAFIELD_NAMESPACE_CUSTOM,
+          key: METAFIELD_KEY_PREORDER_PRIORITY,
+          ownerType: METAFIELD_OWNERTYPE_COMPANY as MetafieldOwnerType,
+          cb: (value) => value !== '',
+        },
+        firstItem.company.metafield,
+      )
+    ) {
+      return null;
+    }
+
+    return customer;
+  },
+);
+
 export const authCustomer = (customer: CustomerQueryType) => {
-  emailFieldHandler.nextHandler(sapFieldHandler);
+  emailFieldHandler
+    .nextHandler(sapFieldHandler)
+    .nextHandler(preOrderPriorityFieldHandler);
 
   return emailFieldHandler.handleCustomer(customer);
 };

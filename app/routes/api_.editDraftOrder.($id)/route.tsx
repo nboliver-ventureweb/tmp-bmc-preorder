@@ -49,7 +49,9 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     },
   ]);
 
-  const mDateRange = testPayload.map(({ startDate, items, priority }) => {
+  return customerGid;
+
+  /* const mDateRange = testPayload.map(({ startDate, items, priority }) => {
     return items.map((item) => {
       const result = {};
       const mData = getRequestedLineItems(
@@ -67,8 +69,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     });
   });
 
-  // return {customerGid, testPayload, mDateRange};
-  return { testPayload, mDateRange };
+  return { testPayload, mDateRange }; */
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {

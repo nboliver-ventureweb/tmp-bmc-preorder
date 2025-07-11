@@ -5,12 +5,18 @@ import type * as AdminTypes from './admin.types';
 
 export type GetCustomerQueryVariables = AdminTypes.Exact<{
   id: AdminTypes.Scalars['ID']['input'];
+  namespaceCustom: AdminTypes.Scalars['String']['input'];
+  keyContactID: AdminTypes.Scalars['String']['input'];
+  keyPreOrderPriority: AdminTypes.Scalars['String']['input'];
 }>;
 
 
 export type GetCustomerQuery = { customer?: AdminTypes.Maybe<(
     Pick<AdminTypes.Customer, 'id' | 'tags'>
-    & { defaultEmailAddress?: AdminTypes.Maybe<Pick<AdminTypes.CustomerEmailAddress, 'emailAddress'>>, metafields: { nodes: Array<Pick<AdminTypes.Metafield, 'key' | 'namespace' | 'ownerType' | 'type' | 'value' | 'jsonValue'>> } }
+    & { defaultEmailAddress?: AdminTypes.Maybe<Pick<AdminTypes.CustomerEmailAddress, 'emailAddress'>>, metafield?: AdminTypes.Maybe<Pick<AdminTypes.Metafield, 'key' | 'namespace' | 'ownerType' | 'value' | 'jsonValue'>>, companyContactProfiles: Array<{ company: (
+        Pick<AdminTypes.Company, 'id' | 'name'>
+        & { metafield?: AdminTypes.Maybe<Pick<AdminTypes.Metafield, 'key' | 'namespace' | 'ownerType' | 'value' | 'jsonValue'>> }
+      ) }> }
   )> };
 
 export type PopulateProductMutationVariables = AdminTypes.Exact<{
@@ -32,7 +38,7 @@ export type ShopifyRemixTemplateUpdateVariantMutationVariables = AdminTypes.Exac
 export type ShopifyRemixTemplateUpdateVariantMutation = { productVariantsBulkUpdate?: AdminTypes.Maybe<{ productVariants?: AdminTypes.Maybe<Array<Pick<AdminTypes.ProductVariant, 'id' | 'price' | 'barcode' | 'createdAt'>>> }> };
 
 interface GeneratedQueryTypes {
-  "\n  #graphql\n  query GetCustomer($id: ID!) {\n    customer(id: $id) {\n      id\n      tags\n      defaultEmailAddress {\n        emailAddress\n      }\n      metafields(first: 50) {\n        nodes {\n          key\n          namespace\n          ownerType\n          type\n          value\n          jsonValue\n        }\n      }\n    }\n  }\n": {return: GetCustomerQuery, variables: GetCustomerQueryVariables},
+  "\n  #graphql\n  query GetCustomer(\n    $id: ID!\n    $namespaceCustom: String!\n    $keyContactID: String!\n    $keyPreOrderPriority: String!\n  ) {\n    customer(id: $id) {\n      id\n      tags\n      defaultEmailAddress {\n        emailAddress\n      }\n      metafield(namespace: $namespaceCustom, key: $keyContactID) {\n        key\n        namespace\n        ownerType\n        value\n        jsonValue\n      }\n      companyContactProfiles {\n        company {\n          id\n          name\n          metafield(namespace: $namespaceCustom, key: $keyPreOrderPriority) {\n            key\n            namespace\n            ownerType\n            value\n            jsonValue\n          }\n        }\n      }\n    }\n  }\n": {return: GetCustomerQuery, variables: GetCustomerQueryVariables},
 }
 
 interface GeneratedMutationTypes {

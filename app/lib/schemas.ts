@@ -23,7 +23,6 @@ const DraftOrderItemsSchema = z.array(DraftOrderItemSchema);
 
 const PreorderSingleRequestSchema = z.object({
   startDate: z.iso.date().pipe(z.transform((val) => new UTCDate(val))),
-  priority: z.number().nonnegative(),
   windowLabel: z.string(),
   items: DraftOrderItemsSchema,
 });

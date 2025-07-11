@@ -1,20 +1,35 @@
 export const CUSTOMER_QUERY = /* GraphQL */ `
   #graphql
-  query GetCustomer($id: ID!) {
+  query GetCustomer(
+    $id: ID!
+    $namespaceCustom: String!
+    $keyContactID: String!
+    $keyPreOrderPriority: String!
+  ) {
     customer(id: $id) {
       id
       tags
       defaultEmailAddress {
         emailAddress
       }
-      metafields(first: 50) {
-        nodes {
-          key
-          namespace
-          ownerType
-          type
-          value
-          jsonValue
+      metafield(namespace: $namespaceCustom, key: $keyContactID) {
+        key
+        namespace
+        ownerType
+        value
+        jsonValue
+      }
+      companyContactProfiles {
+        company {
+          id
+          name
+          metafield(namespace: $namespaceCustom, key: $keyPreOrderPriority) {
+            key
+            namespace
+            ownerType
+            value
+            jsonValue
+          }
         }
       }
     }

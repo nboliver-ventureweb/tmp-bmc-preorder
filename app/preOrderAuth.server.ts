@@ -5,7 +5,12 @@ import {
   apiErrorResponse,
   type ApiErrorResponseType,
 } from './lib/httpUtils.server';
-import { type ApiResponseStatus } from './lib/constants';
+import {
+  METAFIELD_KEY_CONTACTID,
+  METAFIELD_KEY_PREORDER_PRIORITY,
+  METAFIELD_NAMESPACE_CUSTOM,
+  type ApiResponseStatus,
+} from './lib/constants';
 import { NullDataError } from './lib/errors';
 import { type CustomerQueryType } from './lib/schemas';
 import { authCustomer } from './lib/authorizeCustomer';
@@ -31,6 +36,9 @@ export const authCustomerFromRequest = async (
     const response = await adminApi.graphql(CUSTOMER_QUERY, {
       variables: {
         id: getGIDFromId(customerId, 'Customer'),
+        namespaceCustom: METAFIELD_NAMESPACE_CUSTOM,
+        keyContactID: METAFIELD_KEY_CONTACTID,
+        keyPreOrderPriority: METAFIELD_KEY_PREORDER_PRIORITY,
       },
     });
 
