@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://sir-architects-mercury-did.trycloudflare.com"
+application_url = "https://hash-field-mutual-driver.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,10 +26,10 @@ api_version = "2025-04"
 scopes = "write_products,write_app_proxy,read_customers"
 
 [auth]
-redirect_urls = ["https://sir-architects-mercury-did.trycloudflare.com/auth/callback", "https://sir-architects-mercury-did.trycloudflare.com/auth/shopify/callback", "https://sir-architects-mercury-did.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://hash-field-mutual-driver.trycloudflare.com/auth/callback", "https://hash-field-mutual-driver.trycloudflare.com/auth/shopify/callback", "https://hash-field-mutual-driver.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://sir-architects-mercury-did.trycloudflare.com"
+url = "https://hash-field-mutual-driver.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 
