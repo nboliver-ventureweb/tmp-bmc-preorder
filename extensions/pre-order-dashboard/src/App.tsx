@@ -1,16 +1,15 @@
-import './App.css';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import './styles/pre-order-dashboard.css';
+import { Layout } from './components/Layout';
+import type { AppSettings } from './types/app';
 
-interface AppProps {
-  settings: {
-    collection: string;
-  };
-}
+const queryClient = new QueryClient();
 
-function App({ settings }: AppProps) {
+function App({ settings }: AppSettings) {
   return (
-    <>
-      <h1>Collection: {settings.collection}</h1>
-    </>
+    <QueryClientProvider client={queryClient}>
+      <Layout settings={settings} />
+    </QueryClientProvider>
   );
 }
 
