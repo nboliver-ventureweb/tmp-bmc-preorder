@@ -1,0 +1,71 @@
+import type { StorefrontApiContext } from '@shopify/shopify-app-remix/server';
+
+interface FetchCollectionParams {
+  storefront: StorefrontApiContext;
+  params: {
+    collectionHandle?: string;
+  };
+}
+
+const COLLECTION_QUERY = /* GraphQL */ `
+  #graphql
+  query Collection($collectionHandle: String!) {
+    collection(handle: $collectionHandle) {
+      handle
+      products(first: 250) {
+        nodes {
+          handle
+          title
+          modelYear: metafield(namespace: "custom", key: "model_year") {
+            value
+          }
+          color: metafield(namespace: "custom", key: "color") {
+            value
+          }
+          variants(first: 250) {
+            nodes {
+              id
+              title
+              availableForSale
+              sku
+              quantityAvailable
+              image {
+                url
+                altText
+                width
+                height
+              }
+              selectedOptions {
+                name
+                value
+              }
+              msrp: metafield(namespace: "custom", key: "msrp") {
+                value
+              }
+              price {
+                amount
+                currencyCode
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export async function fetchCollection({
+  storefront,
+  params,
+}: FetchCollectionParams) {
+  const collectionHandle = params.collectionHandle || 'all';
+  const response = await storefront.graphql(COLLECTION_QUERY, {
+    variables: {
+      collectionHandle,
+    },
+  });
+
+  const { data } = await response.json();
+
+  return { collection: data?.collection };
+}
