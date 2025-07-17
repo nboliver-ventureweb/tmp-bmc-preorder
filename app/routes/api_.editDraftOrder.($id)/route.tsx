@@ -14,6 +14,7 @@ import {
   getMonthlyOrderWindowRequestParams,
   monthlyOrderRange,
 } from '../../lib/draftOrderLineItems';
+import { fetchModelYearByVariantIds } from 'app/api/admin/fetchVariantModelYear.server';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -29,7 +30,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   // TESTING Payload.
   const testPayload = PreOrderRequestSchema.parse([
     {
-      startDate: '2025-07-01',
+      startDate: '2025-01-01',
       windowLabel: 'W1',
       items: [
         {
@@ -46,9 +47,29 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
         },
       ],
     },
+    {
+      startDate: '2025-07-01',
+      windowLabel: 'W2',
+      items: [
+        {
+          variantId: '46719279923387',
+          qty: 6,
+        },
+        {
+          variantId: '46761017868475',
+          qty: 2,
+        },
+        {
+          variantId: '46719279988923',
+          qty: 4,
+        },
+      ],
+    },
   ]);
 
-  const mDateRange = testPayload.map(({ startDate, items }) => {
+  return fetchModelYearByVariantIds(admin, ['gid://shopify/ProductVariant/46719279923387', 'gid://shopify/ProductVariant/46719279988923']);
+
+  /* const mDateRange = testPayload.map(({ startDate, items }) => {
     return items.map((item) => {
       const result = {};
       const mData = getRequestedLineItems(
@@ -60,7 +81,6 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
       );
       for (const [k, v] of mData) {
         result[k] = v.items.map(({ slot, requestedDate }) => ({
-          slotPosition: slot.slotPosition,
           qty: slot.getSlotQty(v.totalQty),
           lineItemDate: requestedDate(slot.slotDate),
         }));
@@ -70,7 +90,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     });
   });
 
-  return { customerGid, mDateRange };
+  return { testPayload, mDateRange }; */
   // End TESTING Payload.
 };
 

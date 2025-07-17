@@ -19,14 +19,14 @@ export type GetCustomerQuery = { customer?: AdminTypes.Maybe<(
       ) }> }
   )> };
 
-export type GetParentProductMetafieldsQueryVariables = AdminTypes.Exact<{
+export type GetVariantModelYearQueryVariables = AdminTypes.Exact<{
   variantId: AdminTypes.Scalars['ID']['input'];
   namespaceCustom: AdminTypes.Scalars['String']['input'];
   keyModelYear: AdminTypes.Scalars['String']['input'];
 }>;
 
 
-export type GetParentProductMetafieldsQuery = { productVariant?: AdminTypes.Maybe<{ product: (
+export type GetVariantModelYearQuery = { productVariant?: AdminTypes.Maybe<{ product: (
       Pick<AdminTypes.Product, 'id' | 'title'>
       & { modelYear?: AdminTypes.Maybe<Pick<AdminTypes.Metafield, 'namespace' | 'key' | 'ownerType' | 'value' | 'jsonValue'>> }
     ) }> };
@@ -35,7 +35,7 @@ export type MetafieldValueFragment = Pick<AdminTypes.Metafield, 'namespace' | 'k
 
 interface GeneratedQueryTypes {
   "\n  #graphql\n  query GetCustomer(\n    $id: ID!\n    $namespaceCustom: String!\n    $keyContactID: String!\n    $keyPreOrderPriority: String!\n  ) {\n    customer(id: $id) {\n      id\n      tags\n      defaultEmailAddress {\n        emailAddress\n      }\n      sapAccountId: metafield(namespace: $namespaceCustom, key: $keyContactID) {\n        ...metafieldValue\n      }\n      companyContactProfiles {\n        company {\n          id\n          name\n          metafield(namespace: $namespaceCustom, key: $keyPreOrderPriority) {\n            ...metafieldValue\n          }\n        }\n      }\n    }\n  }\n  \n  #graphql\n  fragment metafieldValue on Metafield {\n    namespace\n    key\n    ownerType\n    value\n    jsonValue\n  }\n\n": {return: GetCustomerQuery, variables: GetCustomerQueryVariables},
-  "\n  #graphql\n  query GetParentProductMetafields(\n    $variantId: ID!\n    $namespaceCustom: String!\n    $keyModelYear: String!\n  ) {\n    productVariant(id: $variantId) {\n      product {\n        id\n        title\n        modelYear: metafield(namespace: $namespaceCustom, key: $keyModelYear) {\n          ...metafieldValue\n        }\n      }\n    }\n  }\n  \n  #graphql\n  fragment metafieldValue on Metafield {\n    namespace\n    key\n    ownerType\n    value\n    jsonValue\n  }\n\n": {return: GetParentProductMetafieldsQuery, variables: GetParentProductMetafieldsQueryVariables},
+  "\n  #graphql\n  query GetVariantModelYear(\n    $variantId: ID!\n    $namespaceCustom: String!\n    $keyModelYear: String!\n  ) {\n    productVariant(id: $variantId) {\n      product {\n        id\n        title\n        modelYear: metafield(namespace: $namespaceCustom, key: $keyModelYear) {\n          ...metafieldValue\n        }\n      }\n    }\n  }\n  \n  #graphql\n  fragment metafieldValue on Metafield {\n    namespace\n    key\n    ownerType\n    value\n    jsonValue\n  }\n\n": {return: GetVariantModelYearQuery, variables: GetVariantModelYearQueryVariables},
 }
 
 interface GeneratedMutationTypes {

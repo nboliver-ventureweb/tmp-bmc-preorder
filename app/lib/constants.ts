@@ -5,6 +5,7 @@ export const METAFIELD_OWNERTYPE_COMPANY = 'COMPANY';
 export const METAFIELD_NAMESPACE_CUSTOM = 'custom';
 export const METAFIELD_KEY_CONTACTID = 'contactid';
 export const METAFIELD_KEY_PREORDER_PRIORITY = 'preorder_priority_position';
+export const METAFIELD_KEY_MODEL_YEAR = 'model_year';
 
 const API_RESPONSE_STATUS = ['success', 'failure'] as const;
 const ApiResponseSchema = z.enum(API_RESPONSE_STATUS);
