@@ -57,7 +57,7 @@ const emailFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
 });
 
 const sapFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
-  if (!customer.metafield) {
+  if (!customer.sapAccountId) {
     return null;
   }
 
@@ -69,7 +69,7 @@ const sapFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
         ownerType: METAFIELD_OWNERTYPE_CUSTOMER as MetafieldOwnerType,
         cb: (value) => value !== '',
       },
-      customer.metafield,
+      customer.sapAccountId,
     )
   ) {
     return null;

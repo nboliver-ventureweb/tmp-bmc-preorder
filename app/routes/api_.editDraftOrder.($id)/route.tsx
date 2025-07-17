@@ -2,8 +2,8 @@ import {
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from '@remix-run/node';
-import { authenticate } from 'app/shopify.server';
-import { authCustomerFromRequest } from 'app/preOrderAuth.server';
+import { authenticate } from '../../shopify.server';
+import { authCustomerFromRequest } from '../../api/admin/fetchPreorderCustomer.server';
 import {
   apiErrorResponse,
   type ApiErrorResponseType,
@@ -30,7 +30,6 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const testPayload = PreOrderRequestSchema.parse([
     {
       startDate: '2025-07-01',
-      priority: 75,
       windowLabel: 'W1',
       items: [
         {
@@ -49,27 +48,30 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     },
   ]);
 
-  return customerGid;
-
-  /* const mDateRange = testPayload.map(({ startDate, items, priority }) => {
+  const mDateRange = testPayload.map(({ startDate, items }) => {
     return items.map((item) => {
       const result = {};
       const mData = getRequestedLineItems(
         getMonthlyOrderWindowRequestParams(
           monthlyOrderRange(startDate),
           item,
-          priority,
+          75,
         ),
       );
       for (const [k, v] of mData) {
-        result[k] = v;
+        result[k] = v.items.map(({ slot, requestedDate }) => ({
+          slotPosition: slot.slotPosition,
+          qty: slot.getSlotQty(v.totalQty),
+          lineItemDate: requestedDate(slot.slotDate),
+        }));
       }
 
       return result;
     });
   });
 
-  return { testPayload, mDateRange }; */
+  return { customerGid, mDateRange };
+  // End TESTING Payload.
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {

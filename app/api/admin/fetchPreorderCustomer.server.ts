@@ -1,19 +1,19 @@
 import { type AdminApiContextWithoutRest } from 'node_modules/@shopify/shopify-app-remix/dist/ts/server/clients';
-import { getGIDFromId } from './lib/utils';
-import { CUSTOMER_QUERY } from './lib/queries';
+import { getGIDFromId } from '../../lib/utils';
+import { METAFIELD_FRAGMENT } from './fragments';
 import {
   apiErrorResponse,
   type ApiErrorResponseType,
-} from './lib/httpUtils.server';
+} from '../../lib/httpUtils.server';
 import {
   METAFIELD_KEY_CONTACTID,
   METAFIELD_KEY_PREORDER_PRIORITY,
   METAFIELD_NAMESPACE_CUSTOM,
   type ApiResponseStatus,
-} from './lib/constants';
-import { NullDataError } from './lib/errors';
-import { type CustomerQueryType } from './lib/schemas';
-import { authCustomer } from './lib/authorizeCustomer';
+} from '../../lib/constants';
+import { NullDataError } from '../../lib/errors';
+import { type CustomerQueryType } from '../../lib/schemas';
+import { authCustomer } from '../../lib/authorizeCustomer';
 
 type CustomerResponseType = {
   status: ApiResponseStatus;
@@ -21,6 +21,37 @@ type CustomerResponseType = {
 };
 
 type AuthorizedCustomerResponse = CustomerResponseType | ApiErrorResponseType;
+
+const CUSTOMER_QUERY = /* GraphQL */ `
+  #graphql
+  query GetCustomer(
+    $id: ID!
+    $namespaceCustom: String!
+    $keyContactID: String!
+    $keyPreOrderPriority: String!
+  ) {
+    customer(id: $id) {
+      id
+      tags
+      defaultEmailAddress {
+        emailAddress
+      }
+      sapAccountId: metafield(namespace: $namespaceCustom, key: $keyContactID) {
+        ...metafieldValue
+      }
+      companyContactProfiles {
+        company {
+          id
+          name
+          metafield(namespace: $namespaceCustom, key: $keyPreOrderPriority) {
+            ...metafieldValue
+          }
+        }
+      }
+    }
+  }
+  ${METAFIELD_FRAGMENT}
+`;
 
 export const authCustomerFromRequest = async (
   adminApi: AdminApiContextWithoutRest,
