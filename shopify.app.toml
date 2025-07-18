@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://jill-ability-therefore-how.trycloudflare.com"
+application_url = "https://reserve-switches-electronics-broadcast.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,10 +26,10 @@ api_version = "2025-04"
 scopes = "write_products,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,read_customers"
 
 [auth]
-redirect_urls = ["https://jill-ability-therefore-how.trycloudflare.com/auth/callback", "https://jill-ability-therefore-how.trycloudflare.com/auth/shopify/callback", "https://jill-ability-therefore-how.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://reserve-switches-electronics-broadcast.trycloudflare.com/auth/callback", "https://reserve-switches-electronics-broadcast.trycloudflare.com/auth/shopify/callback", "https://reserve-switches-electronics-broadcast.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://jill-ability-therefore-how.trycloudflare.com"
+url = "https://reserve-switches-electronics-broadcast.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 
