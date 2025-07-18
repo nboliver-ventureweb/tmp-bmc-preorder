@@ -3,18 +3,16 @@ import {
   type LoaderFunctionArgs,
 } from '@remix-run/node';
 import { authenticate } from '../../shopify.server';
-import { authCustomerFromRequest } from '../../api/admin/fetchPreorderCustomer.server';
+import {
+  authCustomerFromRequest,
+  type CustomerResponseType,
+} from '../../api/admin/fetchPreorderCustomer.server';
 import {
   apiErrorResponse,
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
 import { PreOrderRequestSchema } from '../../lib/schemas';
-import {
-  getRequestedLineItems,
-  getMonthlyOrderWindowRequestParams,
-  monthlyOrderRange,
-} from '../../lib/draftOrderLineItems';
-import { fetchModelYearByVariantIds } from 'app/api/admin/fetchVariantModelYear.server';
+import { getPreOrderItems } from 'app/lib/preOrderItems.server';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -67,31 +65,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     },
   ]);
 
-  // return fetchModelYearByVariantIds(admin, ['gid://shopify/ProductVariant/46719279923387', 'gid://shopify/ProductVariant/46761017868475']);
-  return customerGid;
-
-  /* const mDateRange = testPayload.map(({ startDate, items }) => {
-    return items.map((item) => {
-      const result = {};
-      const mData = getRequestedLineItems(
-        getMonthlyOrderWindowRequestParams(
-          monthlyOrderRange(startDate),
-          item,
-          75,
-        ),
-      );
-      for (const [k, v] of mData) {
-        result[k] = v.items.map(({ slot, requestedDate }) => ({
-          qty: slot.getSlotQty(v.totalQty),
-          lineItemDate: requestedDate(slot.slotDate),
-        }));
-      }
-
-      return result;
-    });
-  });
-
-  return { testPayload, mDateRange }; */
+  return getPreOrderItems(customerGid as CustomerResponseType, testPayload);
   // End TESTING Payload.
 };
 

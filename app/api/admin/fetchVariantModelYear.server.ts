@@ -24,12 +24,12 @@ type ModelYearQueryVariant = NonNullable<
 type ModelYearMetafieldValue = NonNullable<
   ModelYearQueryVariant['product']['modelYear']
 >;
-type VariantModelYearProduct = {
+export type VariantModelYearProduct = {
   productId: ModelYearQueryVariant['product']['id'];
   modelYear: ModelYearMetafieldValue['value'];
 };
 
-type VariantModelYearType = {
+export type VariantModelYearType = {
   status: ApiResponseStatus;
   variants: Record<ProductVariant['id'], VariantModelYearProduct>;
 };
@@ -106,9 +106,12 @@ export const fetchModelYearByVariantIds = async (
   adminApi: AdminApiContextWithoutRest,
   variantIds: Array<ProductVariant['id']>,
 ): Promise<VariantModelYearResponseType> => {
+  const dVariantIds = new Set<string>(variantIds);
   try {
     const response = await Promise.all(
-      variantIds.map((vId) => fetchVariantModelYear(adminApi, vId)),
+      [...dVariantIds.values()].map((vId) =>
+        fetchVariantModelYear(adminApi, vId),
+      ),
     );
     const hasError = response.find((mError) => mError.status === 'failure');
     if (hasError) {

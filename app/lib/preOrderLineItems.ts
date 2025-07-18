@@ -43,6 +43,11 @@ type RequestedLineItemParams = Pick<DraftOrderItemType, 'variantId'> & {
   getRequestedDate: (slot: LineItemSlotType) => RequestedDateType;
 };
 
+export type PreOrderItemsType = Map<
+  DraftOrderItemType['variantId'],
+  RequestedLineItemType
+>;
+
 const getSingleUnitQty: LineItemSplitQtyType = (_qty) => 1;
 const getMultiUnitQty = (
   splitEven: LineItemSplitQtyType,
@@ -192,25 +197,21 @@ export const getMonthlyOrderWindowRequestParams = (
 
 export const getRequestedLineItems = (
   params: RequestedLineItemParams,
-): Map<DraftOrderItemType['variantId'], RequestedLineItemType> =>
-  params.orderWindowRange.getRange().reduce(
-    (acc, next) => {
-      const { variantId, totalQty } = params;
-      const slot = params.getLineItemSlot(next);
-      const requestedDate = params.getRequestedDate(slot);
+): PreOrderItemsType =>
+  params.orderWindowRange.getRange().reduce((acc, next) => {
+    const { variantId, totalQty } = params;
+    const slot = params.getLineItemSlot(next);
+    const requestedDate = params.getRequestedDate(slot);
 
-      const mEntry =
-        acc.get(variantId) ??
-        ({ variantId, totalQty } as RequestedLineItemType);
-      const { items = [] } = mEntry;
-      items.push({
-        slot,
-        requestedDate,
-      });
+    const mEntry =
+      acc.get(variantId) ?? ({ variantId, totalQty } as RequestedLineItemType);
+    const { items = [] } = mEntry;
+    items.push({
+      slot,
+      requestedDate,
+    });
 
-      acc.set(variantId, { ...mEntry, items });
+    acc.set(variantId, { ...mEntry, items });
 
-      return acc;
-    },
-    new Map() as Map<DraftOrderItemType['variantId'], RequestedLineItemType>,
-  );
+    return acc;
+  }, new Map() as PreOrderItemsType);

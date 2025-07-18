@@ -1,5 +1,6 @@
 import * as z from 'zod/v4';
 
+export const LABEL_PREORDER = 'Preorder';
 export const METAFIELD_OWNERTYPE_CUSTOMER = 'CUSTOMER';
 export const METAFIELD_OWNERTYPE_COMPANY = 'COMPANY';
 export const METAFIELD_OWNERTYPE_PRODUCT = 'PRODUCT';

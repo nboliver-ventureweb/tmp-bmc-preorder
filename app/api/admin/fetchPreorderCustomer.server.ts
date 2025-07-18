@@ -29,7 +29,7 @@ type CustomerQueryResponseType = {
   preOrderPriority: NonNullable<CustomerCompany['metafield']>['value'];
 };
 
-type CustomerResponseType = {
+export type CustomerResponseType = {
   status: ApiResponseStatus;
   customer: CustomerQueryResponseType;
 };
