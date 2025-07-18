@@ -57,7 +57,10 @@ export const ProductVariantRow = ({
       </td>
       <td>{product.modelYear?.value}</td>
       <td>{variant.sku}</td>
-      <td>{/* {msrp.localizedString} / {variant.msrp?.value} */}</td>
+      <td>
+        {msrp}
+        {/* {msrp.localizedString} / {variant.msrp?.value} */}
+      </td>
       <td>{price.localizedString}</td>
     </tr>
   );

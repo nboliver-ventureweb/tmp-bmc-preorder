@@ -1,20 +1,29 @@
+import { useState } from 'react';
 import { useProducts } from '../hooks/useProducts';
-import { ProductVariantRow } from './ProductVariantRow';
+import { Filters } from './Filters';
+import { ProductTable } from './ProductTable';
 
-export function Layout({
-  settings,
-}: {
-  settings: { collectionHandle: string | null };
-}) {
+interface LayoutProps {
+  settings: {
+    collectionHandle: string | null;
+  };
+}
+
+export function Layout({ settings }: LayoutProps) {
   const { collectionHandle } = settings;
+  const [appliedfilters, setAppliedFilters] = useState([]);
 
-  const { data, isLoading, error } = useProducts(collectionHandle);
+  const { data, isLoading, isError, error, isFetching } = useProducts({
+    collectionHandle,
+    sortKey: 'COLLECTION_DEFAULT',
+    filters: appliedfilters,
+  });
 
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
-  if (error) {
+  if (isError) {
     return (
       <div>
         Error Message: {error instanceof Error ? error.message : String(error)}
@@ -27,48 +36,21 @@ export function Layout({
     return <div>No products found.</div>;
   }
 
-  const { products } = data || { products: [] };
+  const { products, filters } = data || {};
 
   return (
     <div>
       <header>
         <h1 className="text-2xl font-bold text-gray-900">
-          Pre-order Dashboard
+          Pre-order Dashboard {isFetching}
         </h1>
       </header>
       <main className="py-6">
+        <p>Collection Handle: {settings.collectionHandle}</p>
         <div className="collection-list">
-          <p>Collection Handle: {settings.collectionHandle}</p>
+          <Filters filters={filters} setAppliedFilters={setAppliedFilters} />
 
-          <table>
-            <thead>
-              <tr>
-                <th className="collection-list__thumbnail">Thumbnail</th>
-                <th className="collection-list__table--sticky-column">
-                  Product Name
-                </th>
-                <th>
-                  <span className="medium-down--hide">Size</span>
-                  <span className="large-up--hide">Color</span>
-                </th>
-                <th>Model Year</th>
-                <th>SKU</th>
-                <th>MSRP</th>
-                <th>Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((product) =>
-                product.variants.map((variant) => (
-                  <ProductVariantRow
-                    key={variant.id}
-                    product={product}
-                    variant={variant}
-                  />
-                )),
-              )}
-            </tbody>
-          </table>
+          <ProductTable products={products} />
         </div>
       </main>
     </div>

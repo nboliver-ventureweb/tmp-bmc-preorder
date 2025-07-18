@@ -1,15 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
 import { flattenConnection } from '@shopify/hydrogen-react';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
+import type {
+  ProductCollectionSortKeys,
+  ProductFilter,
+} from '../../../../app/types/storefront.types';
 
-async function fetchCollection(collectionHandle: string | null) {
+interface FetchCollectionParams {
+  collectionHandle: string | null;
+  sortKey: ProductCollectionSortKeys;
+  filters: ProductFilter[];
+}
+
+export async function fetchCollection({
+  collectionHandle,
+  sortKey,
+  filters,
+}: FetchCollectionParams) {
   const response = await fetch(`/apps/pre-order/api/products`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'ngrok-skip-browser-warning': 'true',
     },
-    body: JSON.stringify({ collectionHandle }),
+    body: JSON.stringify({ collectionHandle, sortKey, filters }),
   });
 
   if (!response.ok) {
@@ -22,6 +36,8 @@ async function fetchCollection(collectionHandle: string | null) {
     return null;
   }
 
+  console.log('Fetched collection:', data.collection);
+
   const products = flattenConnection(data?.collection?.products).map(
     (product) => {
       const variants = flattenConnection(product?.variants);
@@ -33,12 +49,18 @@ async function fetchCollection(collectionHandle: string | null) {
     },
   );
 
-  return { products };
+  const productFilters = data.collection.products?.filters || [];
+
+  return { products, filters: productFilters };
 }
 
-export function useProducts(collectionHandle: string | null) {
+export function useProducts({
+  collectionHandle,
+  sortKey,
+  filters,
+}: FetchCollectionParams) {
   return useQuery({
-    queryKey: ['products', collectionHandle],
-    queryFn: () => fetchCollection(collectionHandle),
+    queryKey: ['products', collectionHandle, sortKey, filters],
+    queryFn: () => fetchCollection({ collectionHandle, sortKey, filters }),
   });
 }

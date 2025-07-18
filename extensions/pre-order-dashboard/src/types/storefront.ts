@@ -1,5 +1,9 @@
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
 
+export type Filter = NonNullable<
+  CollectionQuery['collection']
+>['products']['filters'][number];
+
 export type Product = Omit<
   NonNullable<CollectionQuery['collection']>['products']['nodes'][number],
   'variants'

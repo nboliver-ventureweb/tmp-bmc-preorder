@@ -1,18 +1,28 @@
 import type { StorefrontApiContext } from '@shopify/shopify-app-remix/server';
+import type {
+  ProductFilter,
+  ProductCollectionSortKeys,
+} from 'app/types/storefront.types';
 
 interface FetchCollectionParams {
   storefront: StorefrontApiContext;
   params: {
     collectionHandle?: string;
+    sortKey?: ProductCollectionSortKeys;
+    filters?: ProductFilter[];
   };
 }
 
 const COLLECTION_QUERY = /* GraphQL */ `
   #graphql
-  query Collection($collectionHandle: String!) {
+  query Collection(
+    $collectionHandle: String!
+    $sortKey: ProductCollectionSortKeys
+    $filters: [ProductFilter!]
+  ) {
     collection(handle: $collectionHandle) {
       handle
-      products(first: 250) {
+      products(first: 250, sortKey: $sortKey, filters: $filters) {
         nodes {
           handle
           title
@@ -48,6 +58,17 @@ const COLLECTION_QUERY = /* GraphQL */ `
             }
           }
         }
+        filters {
+          id
+          label
+          type
+          values {
+            id
+            label
+            count
+            input
+          }
+        }
       }
     }
   }
@@ -58,9 +79,14 @@ export async function fetchCollection({
   params,
 }: FetchCollectionParams) {
   const collectionHandle = params.collectionHandle || 'all';
+  const sortKey = params.sortKey;
+  const filters = params.filters;
+
   const response = await storefront.graphql(COLLECTION_QUERY, {
     variables: {
       collectionHandle,
+      sortKey,
+      filters,
     },
   });
 
