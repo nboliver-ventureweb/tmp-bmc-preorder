@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { flattenConnection } from '@shopify/hydrogen-react';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
 
-async function fetchCollection(collectionHandle: string = 'all') {
-  const response = await fetch(`apps/pre-order/api/products`, {
+async function fetchCollection(collectionHandle: string | null) {
+  const response = await fetch(`/apps/pre-order/api/products`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -17,6 +17,10 @@ async function fetchCollection(collectionHandle: string = 'all') {
   }
 
   const data: CollectionQuery = await response.json();
+
+  if (!data?.collection) {
+    return null;
+  }
 
   const products = flattenConnection(data?.collection?.products).map(
     (product) => {
@@ -32,7 +36,7 @@ async function fetchCollection(collectionHandle: string = 'all') {
   return { products };
 }
 
-export function useProducts(collectionHandle: string = 'all') {
+export function useProducts(collectionHandle: string | null) {
   return useQuery({
     queryKey: ['products', collectionHandle],
     queryFn: () => fetchCollection(collectionHandle),

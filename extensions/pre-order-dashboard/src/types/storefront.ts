@@ -10,3 +10,9 @@ export type Product = Omit<
 export type Variant = NonNullable<
   CollectionQuery['collection']
 >['products']['nodes'][number]['variants']['nodes'][number];
+
+export interface MSRP {
+  amount: number;
+  currency: string;
+  market: string;
+}

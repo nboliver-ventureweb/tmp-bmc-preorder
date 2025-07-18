@@ -13,14 +13,14 @@ export type CollectionQuery = { collection?: StorefrontTypes.Maybe<(
     & { products: { nodes: Array<(
         Pick<StorefrontTypes.Product, 'handle' | 'title'>
         & { modelYear?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Metafield, 'value'>>, color?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Metafield, 'value'>>, variants: { nodes: Array<(
-            Pick<StorefrontTypes.ProductVariant, 'id' | 'title' | 'availableForSale' | 'sku' | 'quantityAvailable'>
+            Pick<StorefrontTypes.ProductVariant, 'id' | 'title' | 'availableForSale' | 'sku'>
             & { image?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Image, 'url' | 'altText' | 'width' | 'height'>>, selectedOptions: Array<Pick<StorefrontTypes.SelectedOption, 'name' | 'value'>>, msrp?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Metafield, 'value'>>, price: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'> }
           )> } }
       )> } }
   )> };
 
 interface GeneratedQueryTypes {
-  "\n  #graphql\n  query Collection($collectionHandle: String!) {\n    collection(handle: $collectionHandle) {\n      handle\n      products(first: 250) {\n        nodes {\n          handle\n          title\n          modelYear: metafield(namespace: \"custom\", key: \"model_year\") {\n            value\n          }\n          color: metafield(namespace: \"custom\", key: \"color\") {\n            value\n          }\n          variants(first: 250) {\n            nodes {\n              id\n              title\n              availableForSale\n              sku\n              quantityAvailable\n              image {\n                url\n                altText\n                width\n                height\n              }\n              selectedOptions {\n                name\n                value\n              }\n              msrp: metafield(namespace: \"custom\", key: \"msrp\") {\n                value\n              }\n              price {\n                amount\n                currencyCode\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n": {return: CollectionQuery, variables: CollectionQueryVariables},
+  "\n  #graphql\n  query Collection($collectionHandle: String!) {\n    collection(handle: $collectionHandle) {\n      handle\n      products(first: 250) {\n        nodes {\n          handle\n          title\n          modelYear: metafield(namespace: \"custom\", key: \"model_year\") {\n            value\n          }\n          color: metafield(namespace: \"custom\", key: \"color\") {\n            value\n          }\n          variants(first: 250) {\n            nodes {\n              id\n              title\n              availableForSale\n              sku\n              image {\n                url(transform: { maxWidth: 352, scale: 2 })\n                altText\n                width\n                height\n              }\n              selectedOptions {\n                name\n                value\n              }\n              msrp: metafield(namespace: \"custom\", key: \"msrp\") {\n                value\n              }\n              price {\n                amount\n                currencyCode\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n": {return: CollectionQuery, variables: CollectionQueryVariables},
 }
 
 interface GeneratedMutationTypes {

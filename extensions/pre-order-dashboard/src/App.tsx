@@ -1,3 +1,4 @@
+// import {ShopifyProvider, useShop} from '@shopify/hydrogen-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import './styles/pre-order-dashboard.css';
 import { Layout } from './components/Layout';

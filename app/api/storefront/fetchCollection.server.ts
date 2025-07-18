@@ -28,9 +28,8 @@ const COLLECTION_QUERY = /* GraphQL */ `
               title
               availableForSale
               sku
-              quantityAvailable
               image {
-                url
+                url(transform: { maxWidth: 352, scale: 2 })
                 altText
                 width
                 height
