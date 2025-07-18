@@ -67,7 +67,8 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     },
   ]);
 
-  return fetchModelYearByVariantIds(admin, ['gid://shopify/ProductVariant/46719279923387', 'gid://shopify/ProductVariant/46719279988923']);
+  // return fetchModelYearByVariantIds(admin, ['gid://shopify/ProductVariant/46719279923387', 'gid://shopify/ProductVariant/46761017868475']);
+  return customerGid;
 
   /* const mDateRange = testPayload.map(({ startDate, items }) => {
     return items.map((item) => {

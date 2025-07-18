@@ -12,12 +12,26 @@ import {
   type ApiResponseStatus,
 } from '../../lib/constants';
 import { NullDataError } from '../../lib/errors';
-import { type CustomerQueryType } from '../../lib/schemas';
 import { authCustomer } from '../../lib/authorizeCustomer';
+import { type CustomerQueryType } from 'app/lib/schemas';
+import { type CompanyContact } from 'app/types/admin.types';
+
+type CustomerCompany = Pick<
+  CompanyContact['company'],
+  'id' | 'name' | 'metafield'
+>;
+
+type CustomerQueryResponseType = {
+  id: CustomerQueryType['id'];
+  tags: CustomerQueryType['tags'];
+  email: NonNullable<CustomerQueryType['defaultEmailAddress']>['emailAddress'];
+  sapAccountId: NonNullable<CustomerQueryType['sapAccountId']>['value'];
+  preOrderPriority: NonNullable<CustomerCompany['metafield']>['value'];
+};
 
 type CustomerResponseType = {
   status: ApiResponseStatus;
-  customer: CustomerQueryType;
+  customer: CustomerQueryResponseType;
 };
 
 type AuthorizedCustomerResponse = CustomerResponseType | ApiErrorResponseType;
@@ -86,9 +100,29 @@ export const authCustomerFromRequest = async (
       return apiErrorResponse(new Error('Unauthorized'), 401);
     }
 
+    const { emailAddress } = authResult.defaultEmailAddress as NonNullable<
+      CustomerQueryType['defaultEmailAddress']
+    >;
+    const { value: sapAccountId } = authResult.sapAccountId as NonNullable<
+      CustomerQueryType['sapAccountId']
+    >;
+    const [companyProfile] = authResult.companyContactProfiles as [
+      CompanyContact,
+      ...CompanyContact[],
+    ];
+    const contact = companyProfile.company.metafield as NonNullable<
+      CustomerCompany['metafield']
+    >;
+
     return {
       status: 'success',
-      customer: authResult,
+      customer: {
+        id: authResult.id,
+        tags: authResult.tags,
+        email: emailAddress,
+        sapAccountId,
+        preOrderPriority: contact.value,
+      },
     };
   } catch (err) {
     return apiErrorResponse(err as Error, 400);
