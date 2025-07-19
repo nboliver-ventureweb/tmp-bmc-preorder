@@ -17,6 +17,7 @@ import {
 import { NullDataError } from 'app/lib/errors';
 import { type GetVariantModelYearQuery } from 'app/types/admin.generated';
 import { checkMetafieldValue } from 'app/lib/utils';
+import { type PreOrderRequestType } from 'app/lib/schemas';
 
 type ModelYearQueryVariant = NonNullable<
   GetVariantModelYearQuery['productVariant']
@@ -140,4 +141,18 @@ export const fetchModelYearByVariantIds = async (
   } catch (err) {
     return apiErrorResponse(err as Error, 400);
   }
+};
+
+export const getModelYearFromRequest = (
+  adminApi: AdminApiContextWithoutRest,
+  request: PreOrderRequestType,
+): Promise<VariantModelYearResponseType> => {
+  const variantIds = request.reduce((acc, next) => {
+    const variants = next.items.map(({ variantId }) => variantId);
+    acc = [...acc, ...variants];
+
+    return acc;
+  }, [] as string[]);
+
+  return fetchModelYearByVariantIds(adminApi, variantIds);
 };

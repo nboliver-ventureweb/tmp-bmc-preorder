@@ -13,6 +13,10 @@ import {
 } from '../../lib/httpUtils.server';
 import { PreOrderRequestSchema } from '../../lib/schemas';
 import { getPreOrderItems } from 'app/lib/preOrderItems.server';
+import {
+  getModelYearFromRequest,
+  type VariantModelYearType,
+} from 'app/api/admin/fetchVariantModelYear.server';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -65,7 +69,16 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     },
   ]);
 
-  return getPreOrderItems(customerGid as CustomerResponseType, testPayload);
+  const modelYears = await getModelYearFromRequest(admin, testPayload);
+  if (modelYears.status === 'failure') {
+    throw (modelYears as ApiErrorResponseType).asResponse();
+  }
+
+  return getPreOrderItems(
+    customerGid as CustomerResponseType,
+    modelYears as VariantModelYearType,
+    testPayload,
+  );
   // End TESTING Payload.
 };
 
