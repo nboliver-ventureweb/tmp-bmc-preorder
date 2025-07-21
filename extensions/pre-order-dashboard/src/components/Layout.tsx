@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useProducts } from '../hooks/useProducts';
 import { Filters } from './Filters';
 import { ProductTable } from './ProductTable';
+import type {
+  ProductFilter,
+  ProductCollectionSortKeys,
+} from '@shopify/hydrogen-react/storefront-api-types';
 
 interface LayoutProps {
   settings: {
@@ -11,15 +15,17 @@ interface LayoutProps {
 
 export function Layout({ settings }: LayoutProps) {
   const { collectionHandle } = settings;
-  const [appliedfilters, setAppliedFilters] = useState([]);
+  const [appliedFilters, setAppliedFilters] = useState<ProductFilter[]>([]);
+  const [sortKey, setSortKey] =
+    useState<ProductCollectionSortKeys>('COLLECTION_DEFAULT');
 
-  const { data, isLoading, isError, error, isFetching } = useProducts({
+  const { data, isPending, isError, error, isFetching } = useProducts({
     collectionHandle,
-    sortKey: 'COLLECTION_DEFAULT',
-    filters: appliedfilters,
+    sortKey,
+    filters: appliedFilters,
   });
 
-  if (isLoading) {
+  if (isPending) {
     return <div>Loading...</div>;
   }
 
@@ -36,23 +42,28 @@ export function Layout({ settings }: LayoutProps) {
     return <div>No products found.</div>;
   }
 
-  const { products, filters } = data || {};
+  const { products, availableFilters } = data || {};
 
   return (
     <div>
       <header>
         <h1 className="text-2xl font-bold text-gray-900">
-          Pre-order Dashboard {isFetching}
+          Pre-order Dashboard
         </h1>
       </header>
-      <main className="py-6">
+      <div className="relative">
         <p>Collection Handle: {settings.collectionHandle}</p>
         <div className="collection-list">
-          <Filters filters={filters} setAppliedFilters={setAppliedFilters} />
+          <Filters
+            isLoading={isFetching}
+            setSortKey={setSortKey}
+            availableFilters={availableFilters}
+            setAppliedFilters={setAppliedFilters}
+          />
 
           <ProductTable products={products} />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

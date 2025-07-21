@@ -10,6 +10,7 @@ interface FetchCollectionParams {
     collectionHandle?: string;
     sortKey?: ProductCollectionSortKeys;
     filters?: ProductFilter[];
+    reverse?: boolean;
   };
 }
 
@@ -19,10 +20,16 @@ const COLLECTION_QUERY = /* GraphQL */ `
     $collectionHandle: String!
     $sortKey: ProductCollectionSortKeys
     $filters: [ProductFilter!]
+    $reverse: Boolean
   ) {
     collection(handle: $collectionHandle) {
       handle
-      products(first: 250, sortKey: $sortKey, filters: $filters) {
+      products(
+        first: 250
+        sortKey: $sortKey
+        filters: $filters
+        reverse: $reverse
+      ) {
         nodes {
           handle
           title
@@ -81,12 +88,14 @@ export async function fetchCollection({
   const collectionHandle = params.collectionHandle || 'all';
   const sortKey = params.sortKey;
   const filters = params.filters;
+  const reverse = params.reverse;
 
   const response = await storefront.graphql(COLLECTION_QUERY, {
     variables: {
       collectionHandle,
       sortKey,
       filters,
+      reverse,
     },
   });
 

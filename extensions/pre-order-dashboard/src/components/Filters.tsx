@@ -1,13 +1,26 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import type { Filter } from '../types/storefront';
+import type {
+  ProductFilter,
+  ProductCollectionSortKeys,
+} from '@shopify/hydrogen-react/storefront-api-types';
 import { FilterGroup } from './FilterGroup';
+import { LoadingSpinner } from './LoadingSpinner';
 
 interface FiltersProps {
-  filters: Filter[];
+  isLoading: boolean;
+  setSortKey: (key: ProductCollectionSortKeys) => void;
+  availableFilters: Filter[];
+  setAppliedFilters: (filters: ProductFilter[]) => void;
 }
 
-export function Filters({ filters, setAppliedFilters }: FiltersProps) {
+export function Filters({
+  isLoading,
+  setSortKey,
+  availableFilters,
+  setAppliedFilters,
+}: FiltersProps) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleFilterDrawer = () => {
     setIsOpen((prev) => !prev);
@@ -17,18 +30,25 @@ export function Filters({ filters, setAppliedFilters }: FiltersProps) {
     event.preventDefault();
 
     const formData = new FormData(event.target as HTMLFormElement);
-    const appliedFilters = [];
-    for (const serializedValue of formData.values()) {
-      const value = JSON.parse(serializedValue as string);
-      console.log(value);
-      appliedFilters.push(value);
+    const newlyAppliedFilters: ProductFilter[] = [];
+
+    for (const [key, serializedValue] of formData.entries()) {
+      if (key === 'sort_by') {
+        setSortKey(serializedValue as ProductCollectionSortKeys);
+      } else {
+        const value = JSON.parse(serializedValue as string);
+        console.log(value);
+        newlyAppliedFilters.push(value);
+      }
     }
-    setAppliedFilters(appliedFilters);
+
+    setAppliedFilters(newlyAppliedFilters);
+    setIsOpen(false);
   }
 
   return (
     <div className={clsx({ 'js-drawer-open': isOpen })}>
-      <div className="collection-filter">
+      <div className="collection-filter flex items-center gap-4">
         <button
           type="button"
           className="btn btn--tertiary"
@@ -47,6 +67,8 @@ export function Filters({ filters, setAppliedFilters }: FiltersProps) {
           </svg>
           Filter
         </button>
+
+        <LoadingSpinner isLoading={isLoading} />
       </div>
 
       <div id="CollectionSidebar">
@@ -55,7 +77,7 @@ export function Filters({ filters, setAppliedFilters }: FiltersProps) {
           className={clsx('drawer drawer--left', { 'drawer--is-open': isOpen })}
           tabIndex={-1}
         >
-          <div className="drawer__contents">
+          <form className="drawer__contents" onSubmit={handleSubmit}>
             <div className="drawer__fixed-header">
               <div className="drawer__header appear-animation appear-delay-1">
                 <div className="h2 drawer__title">Sort</div>
@@ -79,23 +101,19 @@ export function Filters({ filters, setAppliedFilters }: FiltersProps) {
                 </div>
               </div>
             </div>
+
             <div className="drawer__sortable appear-animation appear-delay-2">
-              {/* TODO: Merge <form> elements */}
-              <form className="filter-sort-form">
-                <select
-                  name="sort_by"
-                  id="SortBySidebar"
-                  data-default-sortby="manual"
-                >
-                  <option value="manual" selected={true}>
-                    Featured
-                  </option>
-                  <option value="title-ascending">Alphabetically, A-Z</option>
-                  <option value="title-descending">Alphabetically, Z-A</option>
-                  <option value="price-ascending">Price, low to high</option>
-                  <option value="price-descending">Price, high to low</option>
-                </select>
-              </form>
+              <select
+                name="sort_by"
+                id="SortBySidebar"
+                defaultValue={'COLLECTION_DEFAULT'}
+              >
+                <option value="COLLECTION_DEFAULT">Default</option>
+                <option value="TITLE">Alphabetically, A-Z</option>
+                <option value="TITLE_REVERSE">Alphabetically, Z-A</option>
+                <option value="PRICE">Price, low to high</option>
+                <option value="PRICE_REVERSE">Price, high to low</option>
+              </select>
             </div>
             <div className="drawer__fixed-header">
               <div className="drawer__header appear-animation appear-delay-2">
@@ -103,28 +121,19 @@ export function Filters({ filters, setAppliedFilters }: FiltersProps) {
               </div>
             </div>
             <div className="drawer__scrollable appear-animation appear-delay-3">
-              <form
-                className="filter-form filter-form--with-sort"
-                onSubmit={handleSubmit}
-              >
-                {filters.map((filter) => (
-                  <FilterGroup key={filter.id} filter={filter} />
-                ))}
-
-                <button type="submit" className="btn btn--primary">
-                  Apply Filters
-                </button>
-              </form>
+              {availableFilters.map((filter) => (
+                <FilterGroup key={filter.id} filter={filter} />
+              ))}
             </div>
 
             <div className="drawer__fixed-footer">
               <div className="drawer__footer appear-animation appear-delay-3">
-                <button type="button" className="btn js-drawer-close">
+                <button type="submit" className="btn btn--primary">
                   Apply
                 </button>
               </div>
             </div>
-          </div>
+          </form>
         </div>
       </div>
     </div>

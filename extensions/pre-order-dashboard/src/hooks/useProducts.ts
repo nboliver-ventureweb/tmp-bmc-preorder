@@ -4,26 +4,27 @@ import type { CollectionQuery } from '../../../../app/types/storefront.generated
 import type {
   ProductCollectionSortKeys,
   ProductFilter,
-} from '../../../../app/types/storefront.types';
+} from '@shopify/hydrogen-react/storefront-api-types';
 
 interface FetchCollectionParams {
   collectionHandle: string | null;
-  sortKey: ProductCollectionSortKeys;
-  filters: ProductFilter[];
+  sortKey?: ProductCollectionSortKeys;
+  filters?: ProductFilter[];
+  reverse?: boolean;
 }
 
-export async function fetchCollection({
+async function fetchCollection({
   collectionHandle,
   sortKey,
   filters,
+  reverse,
 }: FetchCollectionParams) {
   const response = await fetch(`/apps/pre-order/api/products`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'ngrok-skip-browser-warning': 'true',
     },
-    body: JSON.stringify({ collectionHandle, sortKey, filters }),
+    body: JSON.stringify({ collectionHandle, sortKey, filters, reverse }),
   });
 
   if (!response.ok) {
@@ -36,8 +37,6 @@ export async function fetchCollection({
     return null;
   }
 
-  console.log('Fetched collection:', data.collection);
-
   const products = flattenConnection(data?.collection?.products).map(
     (product) => {
       const variants = flattenConnection(product?.variants);
@@ -49,9 +48,9 @@ export async function fetchCollection({
     },
   );
 
-  const productFilters = data.collection.products?.filters || [];
+  const availableFilters = data.collection.products?.filters || [];
 
-  return { products, filters: productFilters };
+  return { products, availableFilters };
 }
 
 export function useProducts({
@@ -59,8 +58,17 @@ export function useProducts({
   sortKey,
   filters,
 }: FetchCollectionParams) {
+  let reverse = false;
+
+  if (sortKey?.endsWith('_REVERSE')) {
+    reverse = true;
+    sortKey = sortKey.replace('_REVERSE', '') as ProductCollectionSortKeys;
+  }
+
   return useQuery({
-    queryKey: ['products', collectionHandle, sortKey, filters],
-    queryFn: () => fetchCollection({ collectionHandle, sortKey, filters }),
+    queryKey: ['products', collectionHandle, sortKey, filters, reverse],
+    queryFn: () =>
+      fetchCollection({ collectionHandle, sortKey, filters, reverse }),
+    placeholderData: (previousData) => previousData,
   });
 }

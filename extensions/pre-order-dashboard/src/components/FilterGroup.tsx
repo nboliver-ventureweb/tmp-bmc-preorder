@@ -8,7 +8,8 @@ interface FilterGroupProps {
 export function FilterGroup({ filter }: FilterGroupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  console.log('FilterGroup:', filter);
+
+  console.log(filter.label, contentRef.current?.scrollHeight);
 
   return (
     <div className="collection-sidebar__group">
@@ -21,10 +22,7 @@ export function FilterGroup({ filter }: FilterGroupProps) {
       >
         {filter.label}
 
-        <span
-          className="collapsible-trigger__icon collapsible-trigger__icon--open"
-          role="presentation"
-        >
+        <span className="collapsible-trigger__icon" role="presentation">
           <svg
             aria-hidden="true"
             focusable="false"
@@ -51,7 +49,6 @@ export function FilterGroup({ filter }: FilterGroupProps) {
         className={clsx('collapsible-content collapsible-content--sidebar', {
           'is-open': isOpen,
         })}
-        // data-collapsible-id="filter-availability"
         ref={contentRef}
         style={{
           height: isOpen ? `${contentRef.current?.scrollHeight ?? 0}px` : '0px',
