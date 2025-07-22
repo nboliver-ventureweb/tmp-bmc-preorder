@@ -56,7 +56,7 @@ async function fetchCollection({
 export function useProducts({
   collectionHandle,
   sortKey,
-  filters,
+  filters: serializedFilters,
 }: FetchCollectionParams) {
   let reverse = false;
 
@@ -65,10 +65,24 @@ export function useProducts({
     sortKey = sortKey.replace('_REVERSE', '') as ProductCollectionSortKeys;
   }
 
+  const filters = serializedFilters?.map((filter) => {
+    try {
+      return JSON.parse(filter);
+    } catch (error) {
+      console.error('Error parsing filter:', filter, error);
+      return null;
+    }
+  });
+
   return useQuery({
     queryKey: ['products', collectionHandle, sortKey, filters, reverse],
     queryFn: () =>
-      fetchCollection({ collectionHandle, sortKey, filters, reverse }),
+      fetchCollection({
+        collectionHandle,
+        sortKey,
+        filters,
+        reverse,
+      }),
     placeholderData: (previousData) => previousData,
   });
 }

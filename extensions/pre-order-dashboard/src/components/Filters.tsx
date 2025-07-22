@@ -12,6 +12,7 @@ interface FiltersProps {
   isLoading: boolean;
   setSortKey: (key: ProductCollectionSortKeys) => void;
   availableFilters: Filter[];
+  appliedFilters: ProductFilter[];
   setAppliedFilters: (filters: ProductFilter[]) => void;
 }
 
@@ -19,6 +20,7 @@ export function Filters({
   isLoading,
   setSortKey,
   availableFilters,
+  appliedFilters,
   setAppliedFilters,
 }: FiltersProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,24 +28,41 @@ export function Filters({
     setIsOpen((prev) => !prev);
   };
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSortFilter(
+    event: React.FormEvent<
+      HTMLFormElement | HTMLInputElement | HTMLSelectElement
+    >,
+  ) {
     event.preventDefault();
 
-    const formData = new FormData(event.target as HTMLFormElement);
-    const newlyAppliedFilters: ProductFilter[] = [];
+    let form;
+
+    if (event.target instanceof HTMLFormElement) {
+      form = event.target;
+    } else if (event.target instanceof Element) {
+      form = event.target.closest('form');
+    }
+
+    if (!form) {
+      console.error('Filter form not found');
+      return;
+    }
+
+    const formData = new FormData(form);
+    const newlyAppliedFilters = [];
 
     for (const [key, serializedValue] of formData.entries()) {
       if (key === 'sort_by') {
         setSortKey(serializedValue as ProductCollectionSortKeys);
       } else {
-        const value = JSON.parse(serializedValue as string);
-        console.log(value);
-        newlyAppliedFilters.push(value);
+        // console.log(serializedValue);
+        // const value = JSON.parse(serializedValue as string);
+        // console.log(value);
+        newlyAppliedFilters.push(serializedValue);
       }
     }
 
     setAppliedFilters(newlyAppliedFilters);
-    setIsOpen(false);
   }
 
   return (
@@ -74,10 +93,15 @@ export function Filters({
       <div id="CollectionSidebar">
         <div
           id="FilterDrawer"
-          className={clsx('drawer drawer--left', { 'drawer--is-open': isOpen })}
+          className={clsx('drawer drawer--left', {
+            'drawer--is-open': isOpen,
+          })}
           tabIndex={-1}
         >
-          <form className="drawer__contents" onSubmit={handleSubmit}>
+          <form
+            className="drawer__contents"
+            // onChange={handleSortFilter}
+          >
             <div className="drawer__fixed-header">
               <div className="drawer__header appear-animation appear-delay-1">
                 <div className="h2 drawer__title">Sort</div>
@@ -106,7 +130,9 @@ export function Filters({
               <select
                 name="sort_by"
                 id="SortBySidebar"
+                className="w-full"
                 defaultValue={'COLLECTION_DEFAULT'}
+                onChange={(event) => setSortKey(event.target.value)}
               >
                 <option value="COLLECTION_DEFAULT">Default</option>
                 <option value="TITLE">Alphabetically, A-Z</option>
@@ -121,14 +147,44 @@ export function Filters({
               </div>
             </div>
             <div className="drawer__scrollable appear-animation appear-delay-3">
+              <ul className="no-bullets tag-list tag-list--active-tags">
+                <li className="tag tag--remove">
+                  <a
+                    className="btn btn--small btn--no-animate"
+                    href="/collections/road-racing-bikes"
+                  >
+                    Teammachine ALR
+                  </a>
+                  <svg
+                    aria-hidden="true"
+                    focusable="false"
+                    role="presentation"
+                    className="icon icon-close"
+                    viewBox="0 0 64 64"
+                  >
+                    <path d="M19 17.61l27.12 27.13m0-27.12L19 44.74"></path>
+                  </svg>
+                </li>
+              </ul>
+
               {availableFilters.map((filter) => (
-                <FilterGroup key={filter.id} filter={filter} />
+                <FilterGroup
+                  key={filter.id}
+                  filter={filter}
+                  appliedFilters={appliedFilters}
+                  setAppliedFilters={setAppliedFilters}
+                />
               ))}
             </div>
 
             <div className="drawer__fixed-footer">
               <div className="drawer__footer appear-animation appear-delay-3">
-                <button type="submit" className="btn btn--primary">
+                <button
+                  type="button"
+                  // type="submit"
+                  className="btn btn--primary"
+                  onClick={() => setIsOpen(false)}
+                >
                   Apply
                 </button>
               </div>

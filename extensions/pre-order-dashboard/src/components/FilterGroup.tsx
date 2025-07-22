@@ -1,15 +1,22 @@
 import { useRef, useState } from 'react';
 import type { Filter } from '../types/storefront';
 import { clsx } from 'clsx';
+import type {
+  FilterValue,
+  ProductFilter,
+} from '../../../../app/types/storefront.types';
 
 interface FilterGroupProps {
   filter: Filter;
 }
-export function FilterGroup({ filter }: FilterGroupProps) {
+export function FilterGroup({
+  filter,
+  appliedFilters,
+  setAppliedFilters,
+}: FilterGroupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  console.log(filter.label, contentRef.current?.scrollHeight);
+  // const { register } = useFormContext();
 
   return (
     <div className="collection-sidebar__group">
@@ -59,17 +66,60 @@ export function FilterGroup({ filter }: FilterGroupProps) {
           <ul className="no-bullets tag-list">
             {filter.values.map((value) => (
               <li className="tag" key={value.id}>
-                <label className="text-label">
-                  <input type="checkbox" name={filter.id} value={value.input} />
-                  <span className="tag-checkbox"></span>
-                  <span className="tag-text">{value.label}</span> ({value.count}
-                  )
-                </label>
+                <Checkbox
+                  filter={filter}
+                  value={value}
+                  setAppliedFilters={setAppliedFilters}
+                />
               </li>
             ))}
           </ul>
         </div>
       </div>
     </div>
+  );
+}
+function Checkbox({
+  filter,
+  value,
+  setAppliedFilters,
+}: {
+  filter: Filter;
+  value: FilterValue;
+  setAppliedFilters: (filters: string[]) => void;
+}) {
+  const [isChecked, setIsChecked] = useState(false);
+
+  const handleChange = (event) => {
+    const { checked } = event.target;
+    console.log('Checkbox changed:', event.target.value, event.target.checked);
+    setIsChecked(checked);
+
+    setAppliedFilters((prev) => {
+      const newFilters = [...prev];
+      if (checked) {
+        newFilters.push(event.target.value);
+      } else {
+        const index = newFilters.indexOf(event.target.value);
+        if (index > -1) {
+          newFilters.splice(index, 1);
+        }
+      }
+      return newFilters;
+    });
+  };
+
+  return (
+    <label className="text-label">
+      <input
+        type="checkbox"
+        name={filter.id}
+        value={value.input}
+        checked={isChecked}
+        onChange={handleChange}
+      />
+      <span className="tag-checkbox"></span>
+      <span className="tag-text">{value.label}</span> ({value.count})
+    </label>
   );
 }

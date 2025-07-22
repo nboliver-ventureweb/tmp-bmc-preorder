@@ -16,6 +16,7 @@ interface LayoutProps {
 export function Layout({ settings }: LayoutProps) {
   const { collectionHandle } = settings;
   const [appliedFilters, setAppliedFilters] = useState<ProductFilter[]>([]);
+  console.log('appliedFilters', appliedFilters);
   const [sortKey, setSortKey] =
     useState<ProductCollectionSortKeys>('COLLECTION_DEFAULT');
 
@@ -58,6 +59,7 @@ export function Layout({ settings }: LayoutProps) {
             isLoading={isFetching}
             setSortKey={setSortKey}
             availableFilters={availableFilters}
+            appliedFilters={appliedFilters}
             setAppliedFilters={setAppliedFilters}
           />
 
