@@ -4,6 +4,8 @@ export type Filter = NonNullable<
   CollectionQuery['collection']
 >['products']['filters'][number];
 
+export type FilterValue = Filter['values'][number];
+
 export type Product = Omit<
   NonNullable<CollectionQuery['collection']>['products']['nodes'][number],
   'variants'

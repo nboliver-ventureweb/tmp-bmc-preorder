@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import type { Filter } from '../types/storefront';
-import type {
-  ProductFilter,
-  ProductCollectionSortKeys,
-} from '@shopify/hydrogen-react/storefront-api-types';
+import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
 import { FilterGroup } from './FilterGroup';
 import { LoadingSpinner } from './LoadingSpinner';
 
@@ -12,58 +9,17 @@ interface FiltersProps {
   isLoading: boolean;
   setSortKey: (key: ProductCollectionSortKeys) => void;
   availableFilters: Filter[];
-  appliedFilters: ProductFilter[];
-  setAppliedFilters: (filters: ProductFilter[]) => void;
 }
 
 export function Filters({
   isLoading,
   setSortKey,
   availableFilters,
-  appliedFilters,
-  setAppliedFilters,
 }: FiltersProps) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleFilterDrawer = () => {
     setIsOpen((prev) => !prev);
   };
-
-  function handleSortFilter(
-    event: React.FormEvent<
-      HTMLFormElement | HTMLInputElement | HTMLSelectElement
-    >,
-  ) {
-    event.preventDefault();
-
-    let form;
-
-    if (event.target instanceof HTMLFormElement) {
-      form = event.target;
-    } else if (event.target instanceof Element) {
-      form = event.target.closest('form');
-    }
-
-    if (!form) {
-      console.error('Filter form not found');
-      return;
-    }
-
-    const formData = new FormData(form);
-    const newlyAppliedFilters = [];
-
-    for (const [key, serializedValue] of formData.entries()) {
-      if (key === 'sort_by') {
-        setSortKey(serializedValue as ProductCollectionSortKeys);
-      } else {
-        // console.log(serializedValue);
-        // const value = JSON.parse(serializedValue as string);
-        // console.log(value);
-        newlyAppliedFilters.push(serializedValue);
-      }
-    }
-
-    setAppliedFilters(newlyAppliedFilters);
-  }
 
   return (
     <div className={clsx({ 'js-drawer-open': isOpen })}>
@@ -98,10 +54,7 @@ export function Filters({
           })}
           tabIndex={-1}
         >
-          <form
-            className="drawer__contents"
-            // onChange={handleSortFilter}
-          >
+          <form className="drawer__contents">
             <div className="drawer__fixed-header">
               <div className="drawer__header appear-animation appear-delay-1">
                 <div className="h2 drawer__title">Sort</div>
@@ -148,32 +101,45 @@ export function Filters({
             </div>
             <div className="drawer__scrollable appear-animation appear-delay-3">
               <ul className="no-bullets tag-list tag-list--active-tags">
-                <li className="tag tag--remove">
-                  <a
-                    className="btn btn--small btn--no-animate"
-                    href="/collections/road-racing-bikes"
-                  >
-                    Teammachine ALR
-                  </a>
-                  <svg
-                    aria-hidden="true"
-                    focusable="false"
-                    role="presentation"
-                    className="icon icon-close"
-                    viewBox="0 0 64 64"
-                  >
-                    <path d="M19 17.61l27.12 27.13m0-27.12L19 44.74"></path>
-                  </svg>
-                </li>
+                {/* {appliedFilters.map((serializedFilter) => {
+                  const filter = JSON.parse(serializedFilter);
+                  const label = Object.values(filter)[0].value;
+
+                  const removeFilter = (value) => {
+                    setAppliedFilters((prev) => {
+                      const newFilters = [...prev];
+
+                      const index = newFilters.indexOf(value);
+                      if (index > -1) {
+                        newFilters.splice(index, 1);
+                      }
+                      return newFilters;
+                    });
+                  };
+
+                  return (
+                    <li
+                      className="tag tag--remove"
+                      key={serializedFilter}
+                      onClick={() => removeFilter(serializedFilter)}
+                    >
+                      <a className="btn btn--small btn--no-animate">{label}</a>
+                      <svg
+                        aria-hidden="true"
+                        focusable="false"
+                        role="presentation"
+                        className="icon icon-close"
+                        viewBox="0 0 64 64"
+                      >
+                        <path d="M19 17.61l27.12 27.13m0-27.12L19 44.74"></path>
+                      </svg>
+                    </li>
+                  );
+                })} */}
               </ul>
 
               {availableFilters.map((filter) => (
-                <FilterGroup
-                  key={filter.id}
-                  filter={filter}
-                  appliedFilters={appliedFilters}
-                  setAppliedFilters={setAppliedFilters}
-                />
+                <FilterGroup key={filter.id} filter={filter} />
               ))}
             </div>
 
@@ -181,7 +147,6 @@ export function Filters({
               <div className="drawer__footer appear-animation appear-delay-3">
                 <button
                   type="button"
-                  // type="submit"
                   className="btn btn--primary"
                   onClick={() => setIsOpen(false)}
                 >

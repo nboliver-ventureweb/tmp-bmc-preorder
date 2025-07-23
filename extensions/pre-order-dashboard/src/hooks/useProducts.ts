@@ -1,15 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { flattenConnection } from '@shopify/hydrogen-react';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
-import type {
-  ProductCollectionSortKeys,
-  ProductFilter,
-} from '@shopify/hydrogen-react/storefront-api-types';
+import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
+import type { FilterValue } from '../types/storefront';
 
 interface FetchCollectionParams {
   collectionHandle: string | null;
   sortKey?: ProductCollectionSortKeys;
-  filters?: ProductFilter[];
+  filters?: FilterValue[];
   reverse?: boolean;
 }
 
@@ -56,7 +54,7 @@ async function fetchCollection({
 export function useProducts({
   collectionHandle,
   sortKey,
-  filters: serializedFilters,
+  filters: appliedFilters,
 }: FetchCollectionParams) {
   let reverse = false;
 
@@ -65,12 +63,11 @@ export function useProducts({
     sortKey = sortKey.replace('_REVERSE', '') as ProductCollectionSortKeys;
   }
 
-  const filters = serializedFilters?.map((filter) => {
+  const filters = appliedFilters?.map((filter) => {
     try {
-      return JSON.parse(filter);
+      return JSON.parse(filter.input);
     } catch (error) {
-      console.error('Error parsing filter:', filter, error);
-      return null;
+      console.error('Error parsing filter:', filter.label, error);
     }
   });
 
