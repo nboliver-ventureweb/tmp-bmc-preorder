@@ -6,6 +6,8 @@ type FilterContextType = {
   appliedFilters: FilterValue[];
   setAppliedFilters: (filters: FilterValue[]) => void;
   toggleFilter: (filter: FilterValue) => void;
+  sortKey: string;
+  setSortKey: (key: string) => void;
 };
 
 // TODO: probably add initial filter value ie. from URL params
@@ -17,6 +19,7 @@ const FilterProvider = ({
   children,
 }: PropsWithChildren<FilterProviderProps>) => {
   const [appliedFilters, setAppliedFilters] = useState<FilterValue[]>([]);
+  const [sortKey, setSortKey] = useState<string>('COLLECTION_DEFAULT');
 
   const toggleFilter = (filter: FilterValue) => {
     setAppliedFilters((prev) =>
@@ -27,7 +30,15 @@ const FilterProvider = ({
   };
 
   return (
-    <FilterContext value={{ appliedFilters, setAppliedFilters, toggleFilter }}>
+    <FilterContext
+      value={{
+        appliedFilters,
+        setAppliedFilters,
+        toggleFilter,
+        sortKey,
+        setSortKey,
+      }}
+    >
       {children}
     </FilterContext>
   );

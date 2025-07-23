@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { useProducts } from '../hooks/useProducts';
 import { Filters } from './Filters';
 import { ProductTable } from './ProductTable';
-import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
 import { useFilters } from '../hooks/useFilters';
 
 interface LayoutProps {
@@ -13,9 +11,7 @@ interface LayoutProps {
 
 export function Layout({ settings }: LayoutProps) {
   const { collectionHandle } = settings;
-  const { appliedFilters } = useFilters();
-  const [sortKey, setSortKey] =
-    useState<ProductCollectionSortKeys>('COLLECTION_DEFAULT');
+  const { appliedFilters, sortKey } = useFilters();
 
   const { data, isPending, isError, error, isFetching } = useProducts({
     collectionHandle,
@@ -52,11 +48,7 @@ export function Layout({ settings }: LayoutProps) {
       <div className="relative">
         <p>Collection Handle: {settings.collectionHandle}</p>
         <div className="collection-list">
-          <Filters
-            isLoading={isFetching}
-            setSortKey={setSortKey}
-            availableFilters={availableFilters}
-          />
+          <Filters isLoading={isFetching} availableFilters={availableFilters} />
 
           <ProductTable products={products} />
         </div>

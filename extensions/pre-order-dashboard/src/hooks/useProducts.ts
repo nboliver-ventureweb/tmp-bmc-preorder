@@ -4,11 +4,14 @@ import type { CollectionQuery } from '../../../../app/types/storefront.generated
 import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
 import type { FilterValue } from '../types/storefront';
 
-interface FetchCollectionParams {
+interface UseProductsParams {
   collectionHandle: string | null;
-  sortKey?: ProductCollectionSortKeys;
+  sortKey?: string;
   filters?: FilterValue[];
   reverse?: boolean;
+}
+interface FetchCollectionParams extends UseProductsParams {
+  sortKey?: ProductCollectionSortKeys;
 }
 
 async function fetchCollection({
@@ -55,13 +58,15 @@ export function useProducts({
   collectionHandle,
   sortKey,
   filters: appliedFilters,
-}: FetchCollectionParams) {
+}: UseProductsParams) {
   let reverse = false;
 
   if (sortKey?.endsWith('_REVERSE')) {
     reverse = true;
-    sortKey = sortKey.replace('_REVERSE', '') as ProductCollectionSortKeys;
+    sortKey = sortKey.replace('_REVERSE', '');
   }
+
+  const collectionSortKey = sortKey as ProductCollectionSortKeys;
 
   const filters = appliedFilters?.map((filter) => {
     try {
@@ -76,7 +81,7 @@ export function useProducts({
     queryFn: () =>
       fetchCollection({
         collectionHandle,
-        sortKey,
+        sortKey: collectionSortKey,
         filters,
         reverse,
       }),

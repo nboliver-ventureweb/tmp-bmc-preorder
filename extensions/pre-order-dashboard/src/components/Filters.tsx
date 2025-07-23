@@ -1,21 +1,17 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import type { Filter } from '../types/storefront';
-import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
 import { FilterGroup } from './FilterGroup';
 import { LoadingSpinner } from './LoadingSpinner';
+import { useFilters } from '../hooks/useFilters';
 
 interface FiltersProps {
   isLoading: boolean;
-  setSortKey: (key: ProductCollectionSortKeys) => void;
   availableFilters: Filter[];
 }
 
-export function Filters({
-  isLoading,
-  setSortKey,
-  availableFilters,
-}: FiltersProps) {
+export function Filters({ isLoading, availableFilters }: FiltersProps) {
+  const { setSortKey } = useFilters();
   const [isOpen, setIsOpen] = useState(false);
   const toggleFilterDrawer = () => {
     setIsOpen((prev) => !prev);
