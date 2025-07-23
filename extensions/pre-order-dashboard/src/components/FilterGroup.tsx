@@ -76,13 +76,10 @@ function FilterCheckbox({
   filter: Filter;
   value: FilterValue;
 }) {
-  const [isChecked, setIsChecked] = useState(false);
-  const { toggleFilter } = useFilters();
+  const { appliedFilters, toggleFilter } = useFilters();
+  const isChecked = appliedFilters.some((f) => f.id === value.id);
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const { checked } = event.target;
-
-    setIsChecked(checked);
+  const handleChange = () => {
     toggleFilter(value);
   };
 
