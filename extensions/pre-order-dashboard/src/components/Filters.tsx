@@ -41,10 +41,8 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
           >
             <path d="M48 42h10M48 42a5 5 0 1 1-5-5 5 5 0 0 1 5 5zM7 42h31M16 22H6M16 22a5 5 0 1 1 5 5 5 5 0 0 1-5-5zM57 22H26"></path>
           </svg>
-          Filter
+          Filter {appliedFilters.length > 0 && `(${appliedFilters.length})`}
         </button>
-
-        <LoadingSpinner isLoading={isLoading} />
       </div>
 
       <div id="CollectionSidebar">
@@ -155,11 +153,14 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
           </div>
         </div>
       </div>
+      {/* z-index 27 is one above the theme's backdrop (main::after) */}
       {isOpen && (
         <div
-          className="z-[27] fixed inset-0 cursor-pointer"
+          className="z-[27] fixed inset-0 cursor-pointer flex items-center justify-center"
           onClick={() => setIsOpen(false)}
-        ></div>
+        >
+          <LoadingSpinner isLoading={isLoading} />
+        </div>
       )}
     </div>
   );
