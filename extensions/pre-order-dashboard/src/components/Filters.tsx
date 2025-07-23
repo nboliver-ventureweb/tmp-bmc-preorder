@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import type { Filter } from '../types/storefront';
 import { FilterGroup } from './FilterGroup';
@@ -17,8 +17,13 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
     setIsOpen((prev) => !prev);
   };
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('js-drawer-open', isOpen);
+    document.documentElement.classList.toggle('lock-scroll', isOpen);
+  }, [isOpen]);
+
   return (
-    <div className={clsx({ 'js-drawer-open': isOpen })}>
+    <div>
       <div className="collection-filter flex items-center gap-4">
         <button
           type="button"
@@ -50,7 +55,7 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
           })}
           tabIndex={-1}
         >
-          <form className="drawer__contents">
+          <div className="drawer__contents">
             <div className="drawer__fixed-header">
               <div className="drawer__header appear-animation appear-delay-1">
                 <div className="h2 drawer__title">Sort</div>
@@ -76,19 +81,21 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
             </div>
 
             <div className="drawer__sortable appear-animation appear-delay-2">
-              <select
-                name="sort_by"
-                id="SortBySidebar"
-                className="w-full"
-                defaultValue={'COLLECTION_DEFAULT'}
-                onChange={(event) => setSortKey(event.target.value)}
-              >
-                <option value="COLLECTION_DEFAULT">Default</option>
-                <option value="TITLE">Alphabetically, A-Z</option>
-                <option value="TITLE_REVERSE">Alphabetically, Z-A</option>
-                <option value="PRICE">Price, low to high</option>
-                <option value="PRICE_REVERSE">Price, high to low</option>
-              </select>
+              <form className="filter-sort-form">
+                <select
+                  name="sort_by"
+                  id="SortBySidebar"
+                  className="w-full"
+                  defaultValue={'COLLECTION_DEFAULT'}
+                  onChange={(event) => setSortKey(event.target.value)}
+                >
+                  <option value="COLLECTION_DEFAULT">Default</option>
+                  <option value="TITLE">Alphabetically, A-Z</option>
+                  <option value="TITLE_REVERSE">Alphabetically, Z-A</option>
+                  <option value="PRICE">Price, low to high</option>
+                  <option value="PRICE_REVERSE">Price, high to low</option>
+                </select>
+              </form>
             </div>
             <div className="drawer__fixed-header">
               <div className="drawer__header appear-animation appear-delay-2">
@@ -121,9 +128,17 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
                 })}
               </ul>
 
-              {availableFilters.map((filter) => (
-                <FilterGroup key={filter.id} filter={filter} />
-              ))}
+              <form className="filter-form filter-form--with-sort">
+                {availableFilters
+                  .filter((filter) => filter.type !== 'PRICE_RANGE')
+                  .map((filter) => (
+                    <FilterGroup
+                      key={filter.id}
+                      filter={filter}
+                      isPanelOpen={isOpen}
+                    />
+                  ))}
+              </form>
             </div>
 
             <div className="drawer__fixed-footer">
@@ -137,9 +152,15 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
                 </button>
               </div>
             </div>
-          </form>
+          </div>
         </div>
       </div>
+      {isOpen && (
+        <div
+          className="z-[27] fixed inset-0 cursor-pointer"
+          onClick={() => setIsOpen(false)}
+        ></div>
+      )}
     </div>
   );
 }
