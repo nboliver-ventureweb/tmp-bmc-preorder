@@ -11,7 +11,7 @@ interface FiltersProps {
 }
 
 export function Filters({ isLoading, availableFilters }: FiltersProps) {
-  const { setSortKey } = useFilters();
+  const { appliedFilters, toggleFilter, setSortKey } = useFilters();
   const [isOpen, setIsOpen] = useState(false);
   const toggleFilterDrawer = () => {
     setIsOpen((prev) => !prev);
@@ -97,29 +97,16 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
             </div>
             <div className="drawer__scrollable appear-animation appear-delay-3">
               <ul className="no-bullets tag-list tag-list--active-tags">
-                {/* {appliedFilters.map((serializedFilter) => {
-                  const filter = JSON.parse(serializedFilter);
-                  const label = Object.values(filter)[0].value;
-
-                  const removeFilter = (value) => {
-                    setAppliedFilters((prev) => {
-                      const newFilters = [...prev];
-
-                      const index = newFilters.indexOf(value);
-                      if (index > -1) {
-                        newFilters.splice(index, 1);
-                      }
-                      return newFilters;
-                    });
-                  };
-
+                {appliedFilters.map((filter) => {
                   return (
-                    <li
-                      className="tag tag--remove"
-                      key={serializedFilter}
-                      onClick={() => removeFilter(serializedFilter)}
-                    >
-                      <a className="btn btn--small btn--no-animate">{label}</a>
+                    <li className="tag tag--remove" key={filter.id}>
+                      <button
+                        type="button"
+                        className="btn btn--small btn--no-animate btn--full text-left"
+                        onClick={() => toggleFilter(filter)}
+                      >
+                        {filter.label}
+                      </button>
                       <svg
                         aria-hidden="true"
                         focusable="false"
@@ -131,7 +118,7 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
                       </svg>
                     </li>
                   );
-                })} */}
+                })}
               </ul>
 
               {availableFilters.map((filter) => (
