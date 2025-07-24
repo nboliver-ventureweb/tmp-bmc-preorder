@@ -31,9 +31,19 @@ export function Layout({ settings }: LayoutProps) {
     );
   }
 
-  // TODO: improve styling
   if (!data || !data.products) {
-    return <div>No products found.</div>;
+    return (
+      <div className="page-width page-content text-center">
+        <header className="section-header section-header--404">
+          <h1 className="section-header__title">No products found</h1>
+          <div className="rte text-spacing">
+            <p>
+              <a href="/">Continue shopping</a>
+            </p>
+          </div>
+        </header>
+      </div>
+    );
   }
 
   const { products, availableFilters } = data || {};

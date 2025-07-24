@@ -1,3 +1,4 @@
+import type { CurrencyCode } from '@shopify/hydrogen-react/storefront-api-types';
 import { CountryCode } from '../../../../app/types/storefront.types';
 
 declare global {
@@ -31,7 +32,7 @@ interface Analytics {
 }
 
 interface Currency {
-  active: string;
+  active: CurrencyCode;
   rate: string;
 }
 

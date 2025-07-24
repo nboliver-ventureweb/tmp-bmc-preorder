@@ -68,13 +68,16 @@ export function useProducts({
 
   const collectionSortKey = sortKey as ProductCollectionSortKeys;
 
-  const filters = appliedFilters?.map((filter) => {
-    try {
-      return JSON.parse(filter.input);
-    } catch (error) {
-      console.error('Error parsing filter:', filter.label, error);
-    }
-  });
+  const filters = appliedFilters
+    ?.map((filter) => {
+      try {
+        return JSON.parse(filter.input);
+      } catch (error) {
+        console.error('Error parsing filter:', filter.label, error);
+        return null;
+      }
+    })
+    .filter((filter) => filter !== null && filter !== undefined);
 
   return useQuery({
     queryKey: ['products', collectionHandle, sortKey, filters, reverse],

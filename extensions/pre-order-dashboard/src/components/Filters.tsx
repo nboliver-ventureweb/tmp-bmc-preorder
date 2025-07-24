@@ -48,7 +48,7 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
       <div id="CollectionSidebar">
         <div
           id="FilterDrawer"
-          className={clsx('drawer drawer--left', {
+          className={clsx('drawer drawer--left block!', {
             'drawer--is-open': isOpen,
           })}
           tabIndex={-1}

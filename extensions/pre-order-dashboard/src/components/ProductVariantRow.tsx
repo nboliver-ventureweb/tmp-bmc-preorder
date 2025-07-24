@@ -1,5 +1,6 @@
 import { useMoney } from '@shopify/hydrogen-react';
 import type { Product, Variant } from '../types/storefront';
+import type { MSRP } from '../types/storefront';
 
 interface ProductVariantRowProps {
   product: Product;
@@ -15,19 +16,21 @@ export const ProductVariantRow = ({
   )?.value;
   const color = product.color?.value;
 
-  const msrp = '$0';
+  const msrpArray: MSRP[] = JSON.parse(variant.msrp?.value || '[]');
+  const activeCurrency = window.Shopify.currency.active;
+  const msrpValue = msrpArray.find((m) => m.currency === activeCurrency);
 
-  // const msrpArray = JSON.parse(variant.msrp?.value || '[]');
-  // const activeCurrency = window.Shopify.currency.active;
-  // const msrpValue = msrpArray.find((m) => m.currency === activeCurrency);
-
-  // console.log('MSRP:', msrpArray, msrpValue);
-
-  // const msrpMoney = msrpValue ? {
-  //   amount: String(msrpValue?.amount),
-  //   currencyCode: msrpValue?.currency,
-  // }: {};
-  // const msrp = useMoney(msrpMoney);
+  const msrp = useMoney(
+    msrpValue
+      ? {
+          amount: String(msrpValue.amount / 100),
+          currencyCode: msrpValue.currency,
+        }
+      : {
+          amount: '0',
+          currencyCode: activeCurrency,
+        },
+  );
 
   const price = useMoney(variant.price);
 
@@ -57,10 +60,7 @@ export const ProductVariantRow = ({
       </td>
       <td>{product.modelYear?.value}</td>
       <td>{variant.sku}</td>
-      <td>
-        {msrp}
-        {/* {msrp.localizedString} / {variant.msrp?.value} */}
-      </td>
+      <td>{msrpValue === undefined ? null : msrp.localizedString}</td>
       <td>{price.localizedString}</td>
     </tr>
   );

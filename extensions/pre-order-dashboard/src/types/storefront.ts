@@ -1,3 +1,4 @@
+import type { CurrencyCode } from '@shopify/hydrogen-react/storefront-api-types';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
 
 export type Filter = NonNullable<
@@ -19,6 +20,6 @@ export type Variant = NonNullable<
 
 export interface MSRP {
   amount: number;
-  currency: string;
+  currency: CurrencyCode;
   market: string;
 }
