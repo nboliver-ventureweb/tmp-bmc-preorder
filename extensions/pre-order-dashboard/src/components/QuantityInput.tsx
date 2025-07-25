@@ -74,7 +74,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
   return (
     <div
       className={clsx(
-        'flex items-center border border-gray-300 bg-white transition-shadow duration-200',
+        'inline-flex items-center border border-gray-300 bg-white transition-shadow duration-200',
         className,
       )}
     >

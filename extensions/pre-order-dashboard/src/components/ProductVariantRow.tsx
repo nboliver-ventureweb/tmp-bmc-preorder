@@ -70,21 +70,24 @@ export const ProductVariantRow = ({
       <td>{price.localizedString}</td>
 
       {/* TODO: if window is invalid, don't show  */}
-      {orderWindows.map(({ windowLabel }) => {
+      {orderWindows.map(({ windowLabel, isValidConfig }) => {
         const name = `${variant.id}.${windowLabel}` as const;
+
         return (
           <td key={name}>
-            <Controller
-              name={name}
-              control={control}
-              render={({ field }) => (
-                <QuantityInput
-                  name={name}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
+            {isValidConfig ? (
+              <Controller
+                name={name}
+                control={control}
+                render={({ field }) => (
+                  <QuantityInput
+                    name={name}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            ) : null}
           </td>
         );
       })}
