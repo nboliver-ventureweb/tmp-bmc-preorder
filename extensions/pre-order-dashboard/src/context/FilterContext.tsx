@@ -10,7 +10,7 @@ type FilterContextType = {
   setSortKey: (key: string) => void;
 };
 
-// TODO: probably add initial filter value ie. from URL params
+// TODO: add initial filter value ie. from URL params?
 type FilterProviderProps = object;
 
 const FilterContext = createContext<FilterContextType | undefined>(undefined);

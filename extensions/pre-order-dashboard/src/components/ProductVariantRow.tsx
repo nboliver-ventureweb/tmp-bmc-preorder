@@ -1,6 +1,10 @@
+import { useFormContext, Controller } from 'react-hook-form';
+
 import { useMoney } from '@shopify/hydrogen-react';
 import type { Product, Variant } from '../types/storefront';
 import type { MSRP } from '../types/storefront';
+import { QuantityInput } from './QuantityInput';
+import { orderWindows } from '../lib/constants';
 
 interface ProductVariantRowProps {
   product: Product;
@@ -11,6 +15,7 @@ export const ProductVariantRow = ({
   product,
   variant,
 }: ProductVariantRowProps) => {
+  const { control } = useFormContext();
   const size = variant.selectedOptions.find(
     (option) => option.name === 'Size',
   )?.value;
@@ -62,6 +67,18 @@ export const ProductVariantRow = ({
       <td>{variant.sku}</td>
       <td>{msrpValue === undefined ? null : msrp.localizedString}</td>
       <td>{price.localizedString}</td>
+
+      {orderWindows.map((orderWindow) => (
+        <td key={`${variant.id}.${orderWindow}`}>
+          <Controller
+            name={`${variant.id}.${orderWindow}` as const}
+            control={control}
+            render={({ field }) => (
+              <QuantityInput value={field.value} onChange={field.onChange} />
+            )}
+          />
+        </td>
+      ))}
     </tr>
   );
 };

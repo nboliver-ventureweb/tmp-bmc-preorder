@@ -2,7 +2,25 @@
 
 <script type='application/json' id='pre-order-dashboard-settings'>
   {
-    "collectionHandle": {{ block.settings.collection.handle | json }}
+    "collectionHandle": {{ block.settings.collection.handle | json }},
+    "dates": {
+      "w1": {
+        "start": {{ block.settings.w1_start_date | json }},
+        "end": {{ block.settings.w1_end_date | json }}
+      },
+      "w2": {
+        "start": {{ block.settings.w2_start_date | json }},
+        "end": {{ block.settings.w2_end_date | json }}
+      },
+      "w3": {
+        "start": {{ block.settings.w3_start_date | json }},
+        "end": {{ block.settings.w3_end_date | json }}
+      },
+      "w4": {
+        "start": {{ block.settings.w4_start_date | json }},
+        "end": {{ block.settings.w4_end_date | json }}
+      }
+    }
   }
 </script>
 
@@ -25,11 +43,85 @@
   "name": "Pre Order Dashboard",
   "target": "section",
   "settings": [
+    {
+      "type": "header",
+      "content": "Pre Order Collection"
+    },
     { "type": "collection", "id": "collection", "label": "Collection" },
+
+    {
+      "type": "header",
+      "content": "Window 1 Dates"
+    },
+    {
+      "type": "text",
+      "id": "w1_start_date",
+      "label": "Window 1 Start Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "text",
+      "id": "w1_end_date",
+      "label": "Window 1 End Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "header",
+      "content": "Window 2 Dates"
+    },
+    {
+      "type": "text",
+      "id": "w2_start_date",
+      "label": "Window 2 Start Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "text",
+      "id": "w2_end_date",
+      "label": "Window 2 End Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "header",
+      "content": "Window 3 Dates"
+    },
+    {
+      "type": "text",
+      "id": "w3_start_date",
+      "label": "Window 3 Start Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "text",
+      "id": "w3_end_date",
+      "label": "Window 3 End Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "header",
+      "content": "Window 4 Dates"
+    },
+    {
+      "type": "text",
+      "id": "w4_start_date",
+      "label": "Window 4 Start Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "text",
+      "id": "w4_end_date",
+      "label": "Window 4 End Date",
+      "info": "Format: YYYY-MM-DD"
+    },
+    {
+      "type": "header",
+      "content": "Content Settings"
+    },
     {
       "type": "richtext",
       "id": "ineligible_text",
       "label": "Ineligible customer text",
+      "info": "Shown to customers who are not eligible to pre-order.",
       "default": "<p>Please contact us to request access.</p>"
     }
   ]

@@ -3,20 +3,27 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import { FilterProvider } from './context/FilterContext';
+import { AppProvider } from './context/AppContext';
 import { Layout } from './components/Layout';
 import type { AppSettings } from './types/app';
 import './styles/pre-order-dashboard.css';
 
 const queryClient = new QueryClient();
 
-function App({ settings }: AppSettings) {
+type AppProps = {
+  settings: AppSettings;
+};
+
+function App({ settings }: AppProps) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <FilterProvider>
-        <Layout settings={settings} />
-      </FilterProvider>
-      <ReactQueryDevtools initialIsOpen />
-    </QueryClientProvider>
+    <AppProvider settings={settings}>
+      <QueryClientProvider client={queryClient}>
+        <FilterProvider>
+          <Layout />
+        </FilterProvider>
+        <ReactQueryDevtools initialIsOpen />
+      </QueryClientProvider>
+    </AppProvider>
   );
 }
 

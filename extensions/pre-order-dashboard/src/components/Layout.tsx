@@ -1,17 +1,19 @@
 import { useProducts } from '../hooks/useProducts';
 import { Filters } from './Filters';
-import { ProductTable } from './ProductTable';
+
 import { useFilters } from '../hooks/useFilters';
+import { useEffect, useState } from 'react';
+import { PreorderForm } from './PreorderForm';
+import type { InitialDataType } from '../types/app';
+import { LoadingSpinner } from './LoadingSpinner';
+import { useApp } from '../hooks/useApp';
 
-interface LayoutProps {
-  settings: {
-    collectionHandle: string | null;
-  };
-}
-
-export function Layout({ settings }: LayoutProps) {
-  const { collectionHandle } = settings;
+export function Layout() {
+  const {
+    settings: { collectionHandle },
+  } = useApp();
   const { appliedFilters, sortKey } = useFilters();
+  const [initialData, setInitialData] = useState<InitialDataType>(null);
 
   const { data, isPending, isError, error, isFetching } = useProducts({
     collectionHandle,
@@ -19,8 +21,18 @@ export function Layout({ settings }: LayoutProps) {
     filters: appliedFilters,
   });
 
+  useEffect(() => {
+    if (data && !initialData) {
+      setInitialData(data);
+    }
+  }, [data, initialData]);
+
   if (isPending) {
-    return <div>Loading...</div>;
+    return (
+      <div className="p-10 flex items-center justify-center">
+        <LoadingSpinner isLoading={true} />
+      </div>
+    );
   }
 
   if (isError) {
@@ -56,11 +68,11 @@ export function Layout({ settings }: LayoutProps) {
         </h1>
       </header>
       <div className="relative">
-        <p>Collection Handle: {settings.collectionHandle}</p>
+        <p>Collection Handle: {collectionHandle}</p>
         <div className="collection-list">
           <Filters isLoading={isFetching} availableFilters={availableFilters} />
 
-          <ProductTable products={products} />
+          <PreorderForm initialData={initialData} products={products} />
         </div>
       </div>
     </div>

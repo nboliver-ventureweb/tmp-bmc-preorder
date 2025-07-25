@@ -1,11 +1,27 @@
 import { ProductVariantRow } from './ProductVariantRow';
 import type { Product } from '../types/storefront';
+import { useApp } from '../hooks/useApp';
 
 interface ProductTableProps {
   products: Product[];
 }
 
+const locale = `${window.Shopify.locale}-${window.Shopify.country}`;
+const dateOptions: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: '2-digit',
+};
+
 export function ProductTable({ products }: ProductTableProps) {
+  const {
+    settings: { dates },
+  } = useApp();
+
+  const dateLabels = Object.values(dates).map(({ start, end }) => ({
+    start: start ? start.toLocaleDateString(locale, dateOptions) : 'N/A',
+    end: end ? end.toLocaleDateString(locale, dateOptions) : 'N/A',
+  }));
+
   return (
     <div className="collection-list__table-wrapper">
       <table>
@@ -24,6 +40,11 @@ export function ProductTable({ products }: ProductTableProps) {
             <th>SKU</th>
             <th>MSRP</th>
             <th>Price</th>
+            {dateLabels.map((label, index) => (
+              <th key={index}>
+                {label.start} - {label.end}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>

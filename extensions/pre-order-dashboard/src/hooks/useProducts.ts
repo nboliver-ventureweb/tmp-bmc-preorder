@@ -14,7 +14,7 @@ interface FetchCollectionParams extends UseProductsParams {
   sortKey?: ProductCollectionSortKeys;
 }
 
-async function fetchCollection({
+export async function fetchCollection({
   collectionHandle,
   sortKey,
   filters,
