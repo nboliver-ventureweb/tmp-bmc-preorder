@@ -3,7 +3,7 @@
 client_id = "c3c6e7e3881b0c7eac08535bc39aca17"
 name = "BMC Preorder App Dev Nic "
 handle = "bmc-preorder-app-dev-nic"
-application_url = "https://sf-remove-coral-laura.trycloudflare.com"
+application_url = "https://barn-west-drive-seeing.trycloudflare.com"
 embedded = true
 
 [build]
@@ -18,10 +18,10 @@ api_version = "2025-07"
 scopes = "read_customers,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,write_products"
 
 [auth]
-redirect_urls = ["https://sf-remove-coral-laura.trycloudflare.com/auth/callback", "https://sf-remove-coral-laura.trycloudflare.com/auth/shopify/callback", "https://sf-remove-coral-laura.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://barn-west-drive-seeing.trycloudflare.com/auth/callback", "https://barn-west-drive-seeing.trycloudflare.com/auth/shopify/callback", "https://barn-west-drive-seeing.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://sf-remove-coral-laura.trycloudflare.com"
+url = "https://barn-west-drive-seeing.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 

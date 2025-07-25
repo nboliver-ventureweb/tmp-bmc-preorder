@@ -1,25 +1,17 @@
 import { useForm, FormProvider, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ProductTable } from './ProductTable';
 import { useEffect } from 'react';
 import type { InitialDataType } from '../types/app';
 import type { Product } from '../types/storefront';
 import { orderWindowLabels } from '../lib/constants';
 import { useApp } from '../hooks/useApp';
+import type { FormValues, VariantQuantities } from '../types/schema';
+import { FormValuesSchema } from '../types/schema';
 
 type PreorderFormProps = {
   initialData: InitialDataType;
   products: Product[];
-};
-
-type OrderWindow = (typeof orderWindowLabels)[number];
-
-type VariantQuantities = {
-  [orderWindow in OrderWindow]: number;
-};
-
-// TODO: add ZOD
-type FormValues = {
-  [variantId: string]: VariantQuantities;
 };
 
 // TODO inject initial quantity values from existing draft orders
@@ -33,7 +25,7 @@ const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
 
   for (const variant of variants) {
     const windowQuantities: VariantQuantities = {} as VariantQuantities;
-    // TODO: should use windowLabels from AppContext?
+
     for (const window of orderWindowLabels) {
       windowQuantities[window] = 0;
     }
@@ -44,8 +36,11 @@ const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
 };
 
 export function PreorderForm({ initialData, products }: PreorderFormProps) {
-  const formMethods = useForm<FormValues>();
   const { orderWindows } = useApp();
+
+  const formMethods = useForm<FormValues>({
+    resolver: zodResolver(FormValuesSchema),
+  });
 
   const { handleSubmit, reset } = formMethods;
 
@@ -56,13 +51,11 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
   }, [initialData, reset]);
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
-    const variantsWithValues = Object.entries(data).filter(
-      ([variantId, quantities]) => {
-        return Object.values(quantities).some(
-          (quantity) => quantity !== undefined && quantity > 0,
-        );
-      },
-    );
+    const variantsWithValues = Object.entries(data).filter(([, quantities]) => {
+      return Object.values(quantities).some(
+        (quantity) => quantity !== undefined && quantity > 0,
+      );
+    });
 
     const windowOrders = orderWindows
       .map(({ windowLabel, start }) => {
@@ -76,7 +69,9 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
           })
           .filter(Boolean);
 
-        if (items.length === 0) return null;
+        if (items.length === 0) {
+          return null;
+        }
 
         return {
           startDate: start,
@@ -91,9 +86,8 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
 
   return (
     <FormProvider {...formMethods}>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form id="PreOrderForm" onSubmit={handleSubmit(onSubmit)}>
         <ProductTable products={products} />
-        <input type="submit" />
       </form>
     </FormProvider>
   );

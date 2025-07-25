@@ -24,25 +24,40 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
 
   return (
     <div>
-      <div className="collection-filter flex items-center gap-4">
-        <button
-          type="button"
-          className="btn btn--tertiary"
-          onClick={toggleFilterDrawer}
-          aria-controls="FilterDrawer"
-          aria-expanded={isOpen}
-        >
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            role="presentation"
-            className="icon icon-filter"
-            viewBox="0 0 64 64"
+      <div className="collection-filter flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            className="btn btn--tertiary"
+            onClick={toggleFilterDrawer}
+            aria-controls="FilterDrawer"
+            aria-expanded={isOpen}
           >
-            <path d="M48 42h10M48 42a5 5 0 1 1-5-5 5 5 0 0 1 5 5zM7 42h31M16 22H6M16 22a5 5 0 1 1 5 5 5 5 0 0 1-5-5zM57 22H26"></path>
-          </svg>
-          Filter {appliedFilters.length > 0 && `(${appliedFilters.length})`}
-        </button>
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              role="presentation"
+              className="icon icon-filter"
+              viewBox="0 0 64 64"
+            >
+              <path d="M48 42h10M48 42a5 5 0 1 1-5-5 5 5 0 0 1 5 5zM7 42h31M16 22H6M16 22a5 5 0 1 1 5 5 5 5 0 0 1-5-5zM57 22H26"></path>
+            </svg>
+            Filter {appliedFilters.length > 0 && `(${appliedFilters.length})`}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <button
+            type="submit"
+            form="PreOrderForm"
+            className="btn btn--tertiary"
+          >
+            Save for Later
+          </button>
+          <button type="submit" form="PreOrderForm" className="btn">
+            <span className="text-white">Submit</span>
+          </button>
+        </div>
       </div>
 
       <div id="CollectionSidebar">
