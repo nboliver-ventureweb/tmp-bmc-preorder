@@ -3,14 +3,15 @@ import { ProductTable } from './ProductTable';
 import { useEffect } from 'react';
 import type { InitialDataType } from '../types/app';
 import type { Product } from '../types/storefront';
-import { orderWindows } from '../lib/constants';
+import { orderWindowLabels } from '../lib/constants';
+import { useApp } from '../hooks/useApp';
 
 type PreorderFormProps = {
   initialData: InitialDataType;
   products: Product[];
 };
 
-type OrderWindow = (typeof orderWindows)[number];
+type OrderWindow = (typeof orderWindowLabels)[number];
 
 type VariantQuantities = {
   [orderWindow in OrderWindow]: number;
@@ -32,7 +33,8 @@ const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
 
   for (const variant of variants) {
     const windowQuantities: VariantQuantities = {} as VariantQuantities;
-    for (const window of orderWindows) {
+    // TODO: should use windowLabels from AppContext?
+    for (const window of orderWindowLabels) {
       windowQuantities[window] = 0;
     }
     initialQuantities[variant.id] = windowQuantities;
@@ -43,6 +45,8 @@ const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
 
 export function PreorderForm({ initialData, products }: PreorderFormProps) {
   const formMethods = useForm<FormValues>();
+  const { orderWindows } = useApp();
+
   const { handleSubmit, reset } = formMethods;
 
   // Reset form with default values when initialData changes, otherwise values will be undefined
@@ -61,7 +65,7 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
     );
 
     const windowOrders = orderWindows
-      .map((windowLabel) => {
+      .map(({ windowLabel, start }) => {
         const items = variantsWithValues
           .map(([variantId, quantities]) => {
             const qty = quantities[windowLabel];
@@ -74,11 +78,8 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
 
         if (items.length === 0) return null;
 
-        // Find startDate from orderWindows constant or initialData if available
-        const windowInfo =
-          initialData?.orderWindows?.find((w) => w.label === windowLabel) || {};
         return {
-          startDate: windowInfo.startDate || '',
+          startDate: start,
           windowLabel,
           items,
         };

@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 import { clsx } from 'clsx';
 
 interface QuantityInputProps {
+  name: string;
   initialValue?: number;
   value?: number;
   onChange?: (value: number) => void;
@@ -14,6 +15,7 @@ interface QuantityInputProps {
 }
 
 export const QuantityInput: React.FC<QuantityInputProps> = ({
+  name,
   initialValue = 0,
   value: controlledValue,
   onChange,
@@ -72,7 +74,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
   return (
     <div
       className={clsx(
-        'flex items-center border border-gray-300 rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow duration-200',
+        'flex items-center border border-gray-300 bg-white transition-shadow duration-200',
         className,
       )}
     >
@@ -81,7 +83,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
         onClick={decrement}
         disabled={!canDecrement}
         className={clsx(
-          'flex items-center justify-center w-10 h-10 rounded-l-lg border-r border-gray-300 transition-all duration-200',
+          'flex items-center justify-center w-10 h-10 border-r border-gray-300 transition-all duration-200',
           {
             'text-gray-700 hover:bg-gray-50 hover:text-gray-900 active:bg-gray-100':
               canDecrement,
@@ -95,6 +97,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
 
       <input
         type="number"
+        name={name}
         value={value}
         onChange={handleInputChange}
         disabled={disabled}
@@ -113,7 +116,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
         onClick={increment}
         disabled={!canIncrement}
         className={clsx(
-          'flex items-center justify-center w-10 h-10 rounded-r-lg border-l border-gray-300 transition-all duration-200',
+          'flex items-center justify-center w-10 h-10 border-l border-gray-300 transition-all duration-200',
           {
             'text-gray-700 hover:bg-gray-50 hover:text-gray-900 active:bg-gray-100':
               canIncrement,

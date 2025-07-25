@@ -1,3 +1,5 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+
+/* No utilities layer so it can override theme styles */
+@import "tailwindcss/utilities.css";

@@ -4,7 +4,7 @@ import { useMoney } from '@shopify/hydrogen-react';
 import type { Product, Variant } from '../types/storefront';
 import type { MSRP } from '../types/storefront';
 import { QuantityInput } from './QuantityInput';
-import { orderWindows } from '../lib/constants';
+import { useApp } from '../hooks/useApp';
 
 interface ProductVariantRowProps {
   product: Product;
@@ -15,6 +15,7 @@ export const ProductVariantRow = ({
   product,
   variant,
 }: ProductVariantRowProps) => {
+  const { orderWindows } = useApp();
   const { control } = useFormContext();
   const size = variant.selectedOptions.find(
     (option) => option.name === 'Size',
@@ -68,17 +69,25 @@ export const ProductVariantRow = ({
       <td>{msrpValue === undefined ? null : msrp.localizedString}</td>
       <td>{price.localizedString}</td>
 
-      {orderWindows.map((orderWindow) => (
-        <td key={`${variant.id}.${orderWindow}`}>
-          <Controller
-            name={`${variant.id}.${orderWindow}` as const}
-            control={control}
-            render={({ field }) => (
-              <QuantityInput value={field.value} onChange={field.onChange} />
-            )}
-          />
-        </td>
-      ))}
+      {/* TODO: if window is invalid, don't show  */}
+      {orderWindows.map(({ windowLabel }) => {
+        const name = `${variant.id}.${windowLabel}` as const;
+        return (
+          <td key={name}>
+            <Controller
+              name={name}
+              control={control}
+              render={({ field }) => (
+                <QuantityInput
+                  name={name}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </td>
+        );
+      })}
     </tr>
   );
 };
