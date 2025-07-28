@@ -1,15 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
 import { flattenConnection } from '@shopify/hydrogen-react';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
+import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
+import type { FilterValue } from '../types/storefront';
 
-async function fetchCollection(collectionHandle: string = 'all') {
-  const response = await fetch(`apps/pre-order/api/products`, {
+interface UseProductsParams {
+  collectionHandle: string | null;
+  sortKey?: string;
+  filters?: FilterValue[];
+  reverse?: boolean;
+}
+interface FetchCollectionParams extends UseProductsParams {
+  sortKey?: ProductCollectionSortKeys;
+}
+
+async function fetchCollection({
+  collectionHandle,
+  sortKey,
+  filters,
+  reverse,
+}: FetchCollectionParams) {
+  const response = await fetch(`/apps/pre-order/api/products`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'ngrok-skip-browser-warning': 'true',
     },
-    body: JSON.stringify({ collectionHandle }),
+    body: JSON.stringify({ collectionHandle, sortKey, filters, reverse }),
   });
 
   if (!response.ok) {
@@ -17,6 +33,10 @@ async function fetchCollection(collectionHandle: string = 'all') {
   }
 
   const data: CollectionQuery = await response.json();
+
+  if (!data?.collection) {
+    return null;
+  }
 
   const products = flattenConnection(data?.collection?.products).map(
     (product) => {
@@ -29,12 +49,45 @@ async function fetchCollection(collectionHandle: string = 'all') {
     },
   );
 
-  return { products };
+  const availableFilters = data.collection.products?.filters || [];
+
+  return { products, availableFilters };
 }
 
-export function useProducts(collectionHandle: string = 'all') {
+export function useProducts({
+  collectionHandle,
+  sortKey,
+  filters: appliedFilters,
+}: UseProductsParams) {
+  let reverse = false;
+
+  if (sortKey?.endsWith('_REVERSE')) {
+    reverse = true;
+    sortKey = sortKey.replace('_REVERSE', '');
+  }
+
+  const collectionSortKey = sortKey as ProductCollectionSortKeys;
+
+  const filters = appliedFilters
+    ?.map((filter) => {
+      try {
+        return JSON.parse(filter.input);
+      } catch (error) {
+        console.error('Error parsing filter:', filter.label, error);
+        return null;
+      }
+    })
+    .filter((filter) => filter !== null && filter !== undefined);
+
   return useQuery({
-    queryKey: ['products', collectionHandle],
-    queryFn: () => fetchCollection(collectionHandle),
+    queryKey: ['products', collectionHandle, sortKey, filters, reverse],
+    queryFn: () =>
+      fetchCollection({
+        collectionHandle,
+        sortKey: collectionSortKey,
+        filters,
+        reverse,
+      }),
+    placeholderData: (previousData) => previousData,
   });
 }

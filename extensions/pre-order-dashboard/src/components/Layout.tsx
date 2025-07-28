@@ -1,19 +1,29 @@
 import { useProducts } from '../hooks/useProducts';
-import { ProductVariantRow } from './ProductVariantRow';
+import { Filters } from './Filters';
+import { ProductTable } from './ProductTable';
+import { useFilters } from '../hooks/useFilters';
 
-export function Layout({
-  settings,
-}: {
-  settings: { collectionHandle: string };
-}) {
+interface LayoutProps {
+  settings: {
+    collectionHandle: string | null;
+  };
+}
+
+export function Layout({ settings }: LayoutProps) {
   const { collectionHandle } = settings;
-  const { data, isLoading, error } = useProducts(collectionHandle);
+  const { appliedFilters, sortKey } = useFilters();
 
-  if (isLoading) {
+  const { data, isPending, isError, error, isFetching } = useProducts({
+    collectionHandle,
+    sortKey,
+    filters: appliedFilters,
+  });
+
+  if (isPending) {
     return <div>Loading...</div>;
   }
 
-  if (error) {
+  if (isError) {
     return (
       <div>
         Error Message: {error instanceof Error ? error.message : String(error)}
@@ -21,32 +31,38 @@ export function Layout({
     );
   }
 
-  const { products } = data || { products: [] };
+  if (!data || !data.products) {
+    return (
+      <div className="page-width page-content text-center">
+        <header className="section-header section-header--404">
+          <h1 className="section-header__title">No products found</h1>
+          <div className="rte text-spacing">
+            <p>
+              <a href="/">Continue shopping</a>
+            </p>
+          </div>
+        </header>
+      </div>
+    );
+  }
+
+  const { products, availableFilters } = data || {};
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Pre-order Dashboard
-          </h1>
-        </div>
+    <div>
+      <header>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Pre-order Dashboard
+        </h1>
       </header>
-      <main className="py-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p>Collection Handle: {settings.collectionHandle}</p>
+      <div className="relative">
+        <p>Collection Handle: {settings.collectionHandle}</p>
+        <div className="collection-list">
+          <Filters isLoading={isFetching} availableFilters={availableFilters} />
 
-          {products.map((product) =>
-            product.variants.map((variant) => (
-              <ProductVariantRow
-                key={product.handle}
-                product={product}
-                variant={variant}
-              />
-            )),
-          )}
+          <ProductTable products={products} />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

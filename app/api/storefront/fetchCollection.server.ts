@@ -1,18 +1,35 @@
 import type { StorefrontApiContext } from '@shopify/shopify-app-remix/server';
+import type {
+  ProductFilter,
+  ProductCollectionSortKeys,
+} from 'app/types/storefront.types';
 
 interface FetchCollectionParams {
   storefront: StorefrontApiContext;
   params: {
     collectionHandle?: string;
+    sortKey?: ProductCollectionSortKeys;
+    filters?: ProductFilter[];
+    reverse?: boolean;
   };
 }
 
 const COLLECTION_QUERY = /* GraphQL */ `
   #graphql
-  query Collection($collectionHandle: String!) {
+  query Collection(
+    $collectionHandle: String!
+    $sortKey: ProductCollectionSortKeys
+    $filters: [ProductFilter!]
+    $reverse: Boolean
+  ) {
     collection(handle: $collectionHandle) {
       handle
-      products(first: 250) {
+      products(
+        first: 250
+        sortKey: $sortKey
+        filters: $filters
+        reverse: $reverse
+      ) {
         nodes {
           handle
           title
@@ -28,9 +45,8 @@ const COLLECTION_QUERY = /* GraphQL */ `
               title
               availableForSale
               sku
-              quantityAvailable
               image {
-                url
+                url(transform: { maxWidth: 352, scale: 2 })
                 altText
                 width
                 height
@@ -49,6 +65,17 @@ const COLLECTION_QUERY = /* GraphQL */ `
             }
           }
         }
+        filters {
+          id
+          label
+          type
+          values {
+            id
+            label
+            count
+            input
+          }
+        }
       }
     }
   }
@@ -59,9 +86,16 @@ export async function fetchCollection({
   params,
 }: FetchCollectionParams) {
   const collectionHandle = params.collectionHandle || 'all';
+  const sortKey = params.sortKey;
+  const filters = params.filters;
+  const reverse = params.reverse;
+
   const response = await storefront.graphql(COLLECTION_QUERY, {
     variables: {
       collectionHandle,
+      sortKey,
+      filters,
+      reverse,
     },
   });
 
