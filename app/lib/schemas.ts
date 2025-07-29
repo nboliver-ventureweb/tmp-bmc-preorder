@@ -18,6 +18,7 @@ const DraftOrderItemSchema = z.object({
     .string()
     .pipe(z.transform((val) => getGIDFromId(val, 'ProductVariant'))),
   qty: z.number().nonnegative(),
+  modelYear: z.string().nonempty(),
 });
 const DraftOrderItemsSchema = z.array(DraftOrderItemSchema);
 

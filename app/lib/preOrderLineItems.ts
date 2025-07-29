@@ -43,7 +43,7 @@ type RequestedLineItemParams = Pick<DraftOrderItemType, 'variantId'> & {
   getRequestedDate: (slot: LineItemSlotType) => RequestedDateType;
 };
 
-export type PreOrderItemsType = Map<
+export type PreOrderLineItemsType = Map<
   DraftOrderItemType['variantId'],
   RequestedLineItemType
 >;
@@ -197,7 +197,7 @@ export const getMonthlyOrderWindowRequestParams = (
 
 export const getRequestedLineItems = (
   params: RequestedLineItemParams,
-): PreOrderItemsType =>
+): PreOrderLineItemsType =>
   params.orderWindowRange.getRange().reduce((acc, next) => {
     const { variantId, totalQty } = params;
     const slot = params.getLineItemSlot(next);
@@ -214,4 +214,4 @@ export const getRequestedLineItems = (
     acc.set(variantId, { ...mEntry, items });
 
     return acc;
-  }, new Map() as PreOrderItemsType);
+  }, new Map() as PreOrderLineItemsType);

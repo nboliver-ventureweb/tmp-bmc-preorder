@@ -12,7 +12,7 @@ import {
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
 import { PreOrderRequestSchema } from '../../lib/schemas';
-import { getPreOrderItems } from 'app/lib/preOrderItems.server';
+import { getPreOrderItems } from 'app/lib/preOrderItems';
 import {
   getModelYearFromRequest,
   type VariantModelYearType,
@@ -38,14 +38,17 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
         {
           variantId: '46719279923387',
           qty: 1,
+          modelYear: '2024',
         },
         {
           variantId: '46719279956155',
           qty: 2,
+          modelYear: '2024',
         },
         {
           variantId: '46719279988923',
           qty: 10,
+          modelYear: '2024',
         },
       ],
     },
@@ -56,29 +59,38 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
         {
           variantId: '46719279923387',
           qty: 6,
+          modelYear: '2025',
         },
         {
           variantId: '46761017868475',
           qty: 2,
+          modelYear: '2025',
         },
         {
           variantId: '46719279988923',
           qty: 4,
+          modelYear: '2025',
         },
       ],
     },
   ]);
 
-  const modelYears = await getModelYearFromRequest(admin, testPayload);
+  /*const modelYears = await getModelYearFromRequest(admin, testPayload);
   if (modelYears.status === 'failure') {
     throw (modelYears as ApiErrorResponseType).asResponse();
-  }
+  }*/
 
-  return getPreOrderItems(
+  // return testPayload;
+
+  /* return getPreOrderItems(
     customerGid as CustomerResponseType,
     modelYears as VariantModelYearType,
     testPayload,
-  );
+  ); */
+  return {
+    testPayload,
+    items: getPreOrderItems(customerGid as CustomerResponseType, testPayload),
+  };
   // End TESTING Payload.
 };
 
