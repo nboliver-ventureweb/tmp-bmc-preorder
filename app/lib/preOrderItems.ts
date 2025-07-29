@@ -18,7 +18,7 @@ type OrderLineItemsType = {
   requestedDate: Date;
 };
 
-type PreOrderItemType = {
+export type PreOrderItemType = {
   orderWindowStartDate: PreorderSingleRequestType['startDate'];
   orderWindowLabel: PreorderSingleRequestType['windowLabel'];
   customer: CustomerResponseType['customer'];

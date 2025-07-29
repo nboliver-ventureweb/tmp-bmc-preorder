@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://debt-assisted-alpha-issue.trycloudflare.com"
+application_url = "https://filme-alive-unlimited-kenneth.trycloudflare.com"
 embedded = true
 
 [build]
@@ -23,13 +23,13 @@ api_version = "2025-04"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,read_customers"
+scopes = "write_products,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,read_customers,write_draft_orders"
 
 [auth]
-redirect_urls = ["https://debt-assisted-alpha-issue.trycloudflare.com/auth/callback", "https://debt-assisted-alpha-issue.trycloudflare.com/auth/shopify/callback", "https://debt-assisted-alpha-issue.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://filme-alive-unlimited-kenneth.trycloudflare.com/auth/callback", "https://filme-alive-unlimited-kenneth.trycloudflare.com/auth/shopify/callback", "https://filme-alive-unlimited-kenneth.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://debt-assisted-alpha-issue.trycloudflare.com"
+url = "https://filme-alive-unlimited-kenneth.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 

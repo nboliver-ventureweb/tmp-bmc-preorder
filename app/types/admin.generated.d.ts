@@ -33,12 +33,20 @@ export type GetVariantModelYearQuery = { productVariant?: AdminTypes.Maybe<{ pro
 
 export type MetafieldValueFragment = Pick<AdminTypes.Metafield, 'namespace' | 'key' | 'ownerType' | 'value' | 'jsonValue'>;
 
+export type PreorederDraftOrderCreateMutationVariables = AdminTypes.Exact<{
+  input: AdminTypes.DraftOrderInput;
+}>;
+
+
+export type PreorederDraftOrderCreateMutation = { draftOrderCreate?: AdminTypes.Maybe<{ draftOrder?: AdminTypes.Maybe<Pick<AdminTypes.DraftOrder, 'id'>> }> };
+
 interface GeneratedQueryTypes {
   "\n  #graphql\n  query GetCustomer(\n    $id: ID!\n    $namespaceCustom: String!\n    $keyContactID: String!\n    $keyPreOrderPriority: String!\n  ) {\n    customer(id: $id) {\n      id\n      tags\n      defaultEmailAddress {\n        emailAddress\n      }\n      sapAccountId: metafield(namespace: $namespaceCustom, key: $keyContactID) {\n        ...metafieldValue\n      }\n      companyContactProfiles {\n        company {\n          id\n          name\n          metafield(namespace: $namespaceCustom, key: $keyPreOrderPriority) {\n            ...metafieldValue\n          }\n        }\n      }\n    }\n  }\n  \n  #graphql\n  fragment metafieldValue on Metafield {\n    namespace\n    key\n    ownerType\n    value\n    jsonValue\n  }\n\n": {return: GetCustomerQuery, variables: GetCustomerQueryVariables},
   "\n  #graphql\n  query GetVariantModelYear(\n    $variantId: ID!\n    $namespaceCustom: String!\n    $keyModelYear: String!\n  ) {\n    productVariant(id: $variantId) {\n      product {\n        id\n        title\n        modelYear: metafield(namespace: $namespaceCustom, key: $keyModelYear) {\n          ...metafieldValue\n        }\n      }\n    }\n  }\n  \n  #graphql\n  fragment metafieldValue on Metafield {\n    namespace\n    key\n    ownerType\n    value\n    jsonValue\n  }\n\n": {return: GetVariantModelYearQuery, variables: GetVariantModelYearQueryVariables},
 }
 
 interface GeneratedMutationTypes {
+  "\n  #graphql\n  mutation preorederDraftOrderCreate($input: DraftOrderInput!) {\n    draftOrderCreate(input: $input) {\n      draftOrder {\n        id\n      }\n    }\n  }\n": {return: PreorederDraftOrderCreateMutation, variables: PreorederDraftOrderCreateMutationVariables},
 }
 declare module '@shopify/admin-api-client' {
   type InputMaybe<T> = AdminTypes.InputMaybe<T>;
