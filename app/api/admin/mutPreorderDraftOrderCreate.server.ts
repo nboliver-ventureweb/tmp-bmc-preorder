@@ -47,7 +47,7 @@ export const createDraftOrder = async (
             quantity: qty,
             customAttributes: [
               {
-                key: 'requested_date',
+                key: 'Requested Date',
                 value: formatISO9075(requestedDate),
               },
             ],
