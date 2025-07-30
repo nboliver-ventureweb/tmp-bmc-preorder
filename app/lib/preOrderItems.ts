@@ -22,7 +22,7 @@ export type PreOrderItemType = {
   orderWindowStartDate: PreorderSingleRequestType['startDate'];
   orderWindowLabel: PreorderSingleRequestType['windowLabel'];
   customer: CustomerResponseType['customer'];
-  orderTags: string;
+  orderTag: string;
   items: Array<OrderLineItemsType>;
 };
 
@@ -81,7 +81,7 @@ export const getPreOrderItems = (
         customer: customerData.customer,
         orderWindowStartDate: next.startDate,
         orderWindowLabel: next.windowLabel,
-        orderTags: getRequestedTags(customerData.customer, next),
+        orderTag: getRequestedTags(customerData.customer, next),
         items: requestedItem(next.items),
       };
 

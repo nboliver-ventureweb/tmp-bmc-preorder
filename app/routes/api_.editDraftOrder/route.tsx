@@ -18,6 +18,7 @@ import {
   type VariantModelYearType,
 } from 'app/api/admin/fetchVariantModelYear.server';
 import { createDraftOrder } from 'app/api/admin/mutPreorderDraftOrderCreate.server';
+import { fetchDraftOrderByPreorderTags } from 'app/api/admin/fetchDraftOrdersByQuery.server';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -125,17 +126,14 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     customerGid as CustomerResponseType,
     parsedPayload,
   );
-  const firstKey = Object.keys(preOrderItems)[1];
+  const t1 = fetchDraftOrderByPreorderTags(admin, preOrderItems);
+  /* const firstKey = Object.keys(preOrderItems)[0];
   const firstItem = preOrderItems[firstKey];
   const result = await createDraftOrder(admin, firstItem);
   if (result.status == 'failure') {
     return (result as ApiErrorResponseType).asJson();
-  }
+  } */
   //END TESTING.
 
-  return {
-    parsedPayload,
-    firstItem,
-    result,
-  };
+  return t1;
 };

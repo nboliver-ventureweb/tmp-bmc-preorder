@@ -41,7 +41,7 @@ export const createDraftOrder = async (
           purchasingEntity: {
             customerId: item.customer.id,
           },
-          tags: item.orderTags,
+          tags: [item.orderTag],
           lineItems: item.items.map(({ variantId, qty, requestedDate }) => ({
             variantId,
             quantity: qty,

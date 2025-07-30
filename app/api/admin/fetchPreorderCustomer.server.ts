@@ -23,8 +23,8 @@ type CustomerCompany = Pick<
 
 type CustomerQueryResponseType = {
   id: CustomerQueryType['id'];
-  tags: CustomerQueryType['tags'];
   email: NonNullable<CustomerQueryType['defaultEmailAddress']>['emailAddress'];
+  companyId: CustomerCompany['id'];
   sapAccountId: NonNullable<CustomerQueryType['sapAccountId']>['value'];
   preOrderPriority: NonNullable<CustomerCompany['metafield']>['value'];
 };
@@ -118,8 +118,8 @@ export const authCustomerFromRequest = async (
       status: 'success',
       customer: {
         id: authResult.id,
-        tags: authResult.tags,
         email: emailAddress,
+        companyId: companyProfile.company.id,
         sapAccountId,
         preOrderPriority: contact.value,
       },
