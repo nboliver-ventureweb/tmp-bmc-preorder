@@ -35,42 +35,38 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     {
       startDate: '2025-01-01',
       windowLabel: 'W1',
+      productModelYear: '2024',
       items: [
         {
           variantId: '46719279923387',
           qty: 1,
-          modelYear: '2024',
         },
         {
           variantId: '46719279956155',
           qty: 2,
-          modelYear: '2024',
         },
         {
           variantId: '46719279988923',
           qty: 10,
-          modelYear: '2024',
         },
       ],
     },
     {
       startDate: '2025-07-01',
       windowLabel: 'W2',
+      productModelYear: '2025',
       items: [
         {
           variantId: '46719279923387',
           qty: 6,
-          modelYear: '2025',
         },
         {
           variantId: '46761017868475',
           qty: 2,
-          modelYear: '2025',
         },
         {
           variantId: '46719279988923',
           qty: 4,
-          modelYear: '2025',
         },
       ],
     },
@@ -129,7 +125,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     customerGid as CustomerResponseType,
     parsedPayload,
   );
-  const firstKey = Object.keys(preOrderItems)[0];
+  const firstKey = Object.keys(preOrderItems)[1];
   const firstItem = preOrderItems[firstKey];
   const result = await createDraftOrder(admin, firstItem);
   if (result.status == 'failure') {

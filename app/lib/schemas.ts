@@ -18,13 +18,13 @@ const DraftOrderItemSchema = z.object({
     .string()
     .pipe(z.transform((val) => getGIDFromId(val, 'ProductVariant'))),
   qty: z.number().nonnegative(),
-  modelYear: z.string().nonempty(),
 });
 const DraftOrderItemsSchema = z.array(DraftOrderItemSchema);
 
 const PreorderSingleRequestSchema = z.object({
   startDate: z.iso.date().pipe(z.transform((val) => new UTCDate(val))),
   windowLabel: z.string(),
+  productModelYear: z.string().nonempty(),
   items: DraftOrderItemsSchema,
 });
 export const PreOrderRequestSchema = z.array(PreorderSingleRequestSchema);

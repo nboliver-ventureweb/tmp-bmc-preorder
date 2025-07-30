@@ -22,7 +22,7 @@ export type PreOrderItemType = {
   orderWindowStartDate: PreorderSingleRequestType['startDate'];
   orderWindowLabel: PreorderSingleRequestType['windowLabel'];
   customer: CustomerResponseType['customer'];
-  orderTags: Array<string>;
+  orderTags: string;
   items: Array<OrderLineItemsType>;
 };
 
@@ -61,23 +61,9 @@ const getRequestedItems = (
 
 const getRequestedTags = (
   customer: CustomerResponseType['customer'],
-  windowLabel: PreorderSingleRequestType['windowLabel'],
-  items: DraftOrderItemType[],
+  { productModelYear, windowLabel }: PreorderSingleRequestType,
 ) => {
-  const modelYears = items.reduce((acc, next) => {
-    acc.add(next.modelYear);
-
-    return acc;
-  }, new Set<string>());
-
-  const tags = [];
-  for (const tItem of modelYears) {
-    tags.push(
-      `${LABEL_PREORDER}-${customer.sapAccountId}-${tItem}-${windowLabel}`,
-    );
-  }
-
-  return tags;
+  return `${LABEL_PREORDER}-${customer.sapAccountId}-${productModelYear}-${windowLabel}`;
 };
 
 export const getPreOrderItems = (
@@ -95,11 +81,7 @@ export const getPreOrderItems = (
         customer: customerData.customer,
         orderWindowStartDate: next.startDate,
         orderWindowLabel: next.windowLabel,
-        orderTags: getRequestedTags(
-          customerData.customer,
-          next.windowLabel,
-          next.items,
-        ),
+        orderTags: getRequestedTags(customerData.customer, next),
         items: requestedItem(next.items),
       };
 
