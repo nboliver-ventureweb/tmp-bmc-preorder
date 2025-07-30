@@ -33,6 +33,7 @@ const COLLECTION_QUERY = /* GraphQL */ `
         nodes {
           handle
           title
+          onlineStoreUrl
           modelYear: metafield(namespace: "custom", key: "model_year") {
             value
           }

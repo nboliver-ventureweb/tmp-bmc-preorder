@@ -2,12 +2,13 @@ import { useForm, FormProvider, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProductTable } from './ProductTable';
 import { useEffect } from 'react';
-import type { InitialDataType } from '../types/app';
+import type { InitialDataType, PreorderWindow } from '../types/app';
 import type { Product } from '../types/storefront';
-import { orderWindowLabels } from '../lib/constants';
+
 import { useApp } from '../hooks/useApp';
 import type { FormValues, VariantQuantities } from '../types/schema';
 import { FormValuesSchema } from '../types/schema';
+import { PROXY_ROUTES } from '../lib/constants';
 
 type PreorderFormProps = {
   initialData: InitialDataType;
@@ -15,7 +16,10 @@ type PreorderFormProps = {
 };
 
 // TODO inject initial quantity values from existing draft orders
-const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
+const getDefaultFormValues = (
+  initialData: InitialDataType,
+  orderWindows: PreorderWindow[],
+): FormValues => {
   if (!initialData || !initialData.products) {
     return {};
   }
@@ -26,8 +30,9 @@ const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
   for (const variant of variants) {
     const windowQuantities: VariantQuantities = {} as VariantQuantities;
 
-    for (const window of orderWindowLabels) {
-      windowQuantities[window] = 0;
+    for (const window of orderWindows) {
+      const { label } = window;
+      windowQuantities[label] = 0;
     }
     initialQuantities[variant.id] = windowQuantities;
   }
@@ -36,7 +41,8 @@ const getDefaultFormValues = (initialData: InitialDataType): FormValues => {
 };
 
 export function PreorderForm({ initialData, products }: PreorderFormProps) {
-  const { orderWindows } = useApp();
+  const { orderWindows, settings } = useApp();
+  const { productModelYear } = settings;
 
   const formMethods = useForm<FormValues>({
     resolver: zodResolver(FormValuesSchema),
@@ -46,23 +52,19 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
 
   // Reset form with default values when initialData changes, otherwise values will be undefined
   useEffect(() => {
-    const defaultValues = getDefaultFormValues(initialData);
+    const defaultValues = getDefaultFormValues(initialData, orderWindows);
     reset(defaultValues);
-  }, [initialData, reset]);
+  }, [initialData, orderWindows, reset]);
 
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    const variantsWithValues = Object.entries(data).filter(([, quantities]) => {
-      return Object.values(quantities).some(
-        (quantity) => quantity !== undefined && quantity > 0,
-      );
-    });
+  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    console.log('Form submitted with data:', data);
 
-    const windowOrders = orderWindows
-      .map(({ windowLabel, start }) => {
-        const items = variantsWithValues
+    const payload = orderWindows
+      .map(({ label: windowLabel, startDate }) => {
+        const items = Object.entries(data)
           .map(([variantId, quantities]) => {
             const qty = quantities[windowLabel];
-            if (qty !== undefined && qty > 0) {
+            if (qty !== undefined) {
               return { variantId, qty };
             }
             return null;
@@ -74,14 +76,30 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
         }
 
         return {
-          startDate: start,
+          productModelYear,
+          startDate,
           windowLabel,
           items,
         };
       })
       .filter(Boolean);
 
-    console.log(windowOrders);
+    console.log(payload);
+
+    try {
+      const response = await fetch(PROXY_ROUTES.draftOrders, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+      console.log('Draft order updated successfully:', result);
+    } catch (error) {
+      console.error('Error submitting preorder form:', error);
+    }
   };
 
   return (

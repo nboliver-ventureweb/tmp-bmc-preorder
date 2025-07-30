@@ -3,6 +3,7 @@ import { flattenConnection } from '@shopify/hydrogen-react';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
 import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
 import type { FilterValue } from '../types/storefront';
+import { PROXY_ROUTES } from '../lib/constants';
 
 interface UseProductsParams {
   collectionHandle: string | null;
@@ -20,7 +21,7 @@ export async function fetchCollection({
   filters,
   reverse,
 }: FetchCollectionParams) {
-  const response = await fetch(`/apps/pre-order/api/products`, {
+  const response = await fetch(PROXY_ROUTES.products, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

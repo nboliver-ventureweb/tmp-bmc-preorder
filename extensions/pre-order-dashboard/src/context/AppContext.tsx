@@ -1,18 +1,12 @@
 import { type PropsWithChildren, createContext } from 'react';
 
-import type { AppSettings } from '../types/app';
-import { orderWindowLabels } from '../lib/constants';
+import type { AppSettings, PreorderWindow } from '../types/app';
+import { allUnique } from '../lib/utils';
+import { Alert } from '../components/Alert';
 
 type AppContextType = {
   settings: AppSettings;
-  orderWindows: {
-    start: string | null;
-    end: string | null;
-    startLabel: string;
-    endLabel: string;
-    windowLabel: (typeof orderWindowLabels)[number];
-    isValidConfig: boolean;
-  }[];
+  orderWindows: PreorderWindow[];
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -25,27 +19,36 @@ const AppProvider = ({
   settings,
   children,
 }: PropsWithChildren<AppProviderProps>) => {
-  const locale = `${window.Shopify.locale}-${window.Shopify.country}`;
-  const dateOptions: Intl.DateTimeFormatOptions = {
-    month: 'short',
-    day: '2-digit',
+  const formatDateLabel = (date: string): string => {
+    const parsedDate = new Date(date);
+    const locale = `${window.Shopify.locale}-${window.Shopify.country}`;
+    const dateOptions: Intl.DateTimeFormatOptions = {
+      month: 'short',
+      day: '2-digit',
+    };
+    return parsedDate.toLocaleDateString(locale, dateOptions);
   };
 
-  const orderWindows = Object.values(settings.dates).map(
-    ({ start, end }, index) => {
-      const windowLabel = orderWindowLabels[index];
+  const orderWindows = Object.values(settings.preorderWindowConfiguration).map(
+    (window) => {
       return {
-        start: start ? start.toISOString().substring(0, 10) : null,
-        end: end ? end.toISOString().substring(0, 10) : null,
-        startLabel: start
-          ? start.toLocaleDateString(locale, dateOptions)
-          : 'N/A',
-        endLabel: end ? end.toLocaleDateString(locale, dateOptions) : 'N/A',
-        windowLabel,
-        isValidConfig: start !== null && end !== null,
+        ...window,
+        startDateLabel: formatDateLabel(window.startDate),
+        endDateLabel: formatDateLabel(window.endDate),
       };
     },
   );
+
+  const windowLabels = orderWindows.map((window) => window.label);
+  const labelsValid = allUnique<(typeof windowLabels)[0]>(windowLabels);
+  if (!labelsValid) {
+    return (
+      <Alert>
+        Preorder window labels must be unique. Please check configuration
+        settings.
+      </Alert>
+    );
+  }
 
   return <AppContext value={{ settings, orderWindows }}>{children}</AppContext>;
 };

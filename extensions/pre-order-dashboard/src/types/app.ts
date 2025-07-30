@@ -1,9 +1,23 @@
 import type { fetchCollection } from '../hooks/useProducts';
 
-export type AppSettings = {
+export interface AppSettings {
   collectionHandle: string;
-  dates: Record<string, { start: Date | null; end: Date | null }>;
-};
+  productModelYear: string;
+  preorderWindowConfiguration: PreorderWindowConfiguration[];
+}
+
+export interface PreorderWindowConfiguration {
+  adminLabel: string;
+  label: string;
+  startDate: string;
+  endDate: string;
+  maximumAddToCartQuantity: number;
+}
+
+export interface PreorderWindow extends PreorderWindowConfiguration {
+  startDateLabel: string;
+  endDateLabel: string;
+}
 
 export type InitialDataType = Awaited<
   ReturnType<typeof fetchCollection>

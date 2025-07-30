@@ -29,7 +29,7 @@ export function ProductTable({ products }: ProductTableProps) {
             <th>Price</th>
             {orderWindows.map((window, index) => (
               <th key={index}>
-                {window.startLabel} - {window.endLabel}
+                {window.startDateLabel} - {window.endDateLabel}
               </th>
             ))}
           </tr>

@@ -63,9 +63,7 @@ export function Layout() {
   return (
     <div>
       <header>
-        <h1 className="text-2xl font-bold text-gray-900">
-          Pre-order Dashboard
-        </h1>
+        <h1 className="text-2xl font-bold text-gray-900">Preorder Dashboard</h1>
       </header>
       <div className="relative">
         <p>Collection Handle: {collectionHandle}</p>

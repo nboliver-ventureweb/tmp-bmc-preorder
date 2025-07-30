@@ -1,7 +1,6 @@
 import * as z from 'zod';
-import { orderWindowLabels } from '../lib/constants';
 
-const OrderWindowLabelsSchema = z.enum(orderWindowLabels);
+const OrderWindowLabelsSchema = z.string();
 
 export type OrderWindowLabels = z.infer<typeof OrderWindowLabelsSchema>;
 

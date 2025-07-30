@@ -1,1 +1,4 @@
-export const orderWindowLabels = ['W1', 'W2', 'W3', 'W4'] as const;
+export const PROXY_ROUTES = {
+  draftOrders: '/apps/pre-order/api/editDraftOrder',
+  products: '/apps/pre-order/api/products',
+};

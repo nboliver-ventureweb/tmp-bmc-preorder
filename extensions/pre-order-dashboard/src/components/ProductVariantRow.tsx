@@ -44,17 +44,24 @@ export const ProductVariantRow = ({
     <tr>
       <td className="collection-list__thumbnail">
         {variant.image ? (
-          <img
-            className="collection-list__thumbnail-image"
-            src={variant.image.url}
-            alt={variant.image.altText || product.title}
-            {...(variant.image.width && { width: variant.image.width })}
-            {...(variant.image.height && { height: variant.image.height })}
-          />
+          <a href={product.onlineStoreUrl}>
+            <img
+              className="collection-list__thumbnail-image"
+              src={variant.image.url}
+              alt={variant.image.altText || product.title}
+              {...(variant.image.width && { width: variant.image.width })}
+              {...(variant.image.height && { height: variant.image.height })}
+            />
+          </a>
         ) : null}
       </td>
       <td className="collection-list__table--sticky-column">
-        <span className="collection-list__product-title">{product.title}</span>
+        <a
+          href={product.onlineStoreUrl}
+          className="collection-list__product-title"
+        >
+          {product.title}
+        </a>
         <span className="collection-list__product-color medium-down--hide">
           {color}
         </span>
@@ -69,25 +76,22 @@ export const ProductVariantRow = ({
       <td>{msrpValue === undefined ? null : msrp.localizedString}</td>
       <td>{price.localizedString}</td>
 
-      {/* TODO: if window is invalid, don't show  */}
-      {orderWindows.map(({ windowLabel, isValidConfig }) => {
-        const name = `${variant.id}.${windowLabel}` as const;
+      {orderWindows.map(({ label }) => {
+        const name = `${variant.id}.${label}` as const;
 
         return (
           <td key={name}>
-            {isValidConfig ? (
-              <Controller
-                name={name}
-                control={control}
-                render={({ field }) => (
-                  <QuantityInput
-                    name={name}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            ) : null}
+            <Controller
+              name={name}
+              control={control}
+              render={({ field }) => (
+                <QuantityInput
+                  name={name}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
           </td>
         );
       })}
