@@ -27,7 +27,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
 }) => {
   const [internalValue, setInternalValue] = useState(initialValue);
 
-  // Use controlled value if provided, otherwise use internal state
+  // Determine the current value: use controlledValue if provided, otherwise use internal state
   const value = controlledValue !== undefined ? controlledValue : internalValue;
 
   const handleValueChange = useCallback(
