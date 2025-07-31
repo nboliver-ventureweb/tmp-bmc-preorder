@@ -40,6 +40,9 @@ const COLLECTION_QUERY = /* GraphQL */ `
           color: metafield(namespace: "custom", key: "color") {
             value
           }
+          embargoDate: metafield(namespace: "custom", key: "embargo_date") {
+            value
+          }
           variants(first: 250) {
             nodes {
               id

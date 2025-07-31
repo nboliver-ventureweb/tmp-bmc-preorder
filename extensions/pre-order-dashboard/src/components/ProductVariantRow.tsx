@@ -21,6 +21,7 @@ export const ProductVariantRow = ({
     (option) => option.name === 'Size',
   )?.value;
   const color = product.color?.value;
+  const embargoDate = product.embargoDate?.value;
 
   const msrpArray: MSRP[] = JSON.parse(variant.msrp?.value || '[]');
   const activeCurrency = window.Shopify.currency.active;
@@ -39,6 +40,10 @@ export const ProductVariantRow = ({
   );
 
   const price = useMoney(variant.price);
+
+  if (product.embargoDate?.value) {
+    console.log(product);
+  }
 
   return (
     <tr>
@@ -76,22 +81,29 @@ export const ProductVariantRow = ({
       <td>{msrpValue === undefined ? null : msrp.localizedString}</td>
       <td>{price.localizedString}</td>
 
-      {orderWindows.map(({ label }) => {
+      {orderWindows.map(({ label, startDate }) => {
         const name = `${variant.id}.${label}` as const;
+        const isUnderEmbargo = embargoDate
+          ? new Date(embargoDate) > new Date(startDate)
+          : false;
 
         return (
           <td key={name}>
-            <Controller
-              name={name}
-              control={control}
-              render={({ field }) => (
-                <QuantityInput
-                  name={name}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
+            {isUnderEmbargo ? (
+              <span>Unavailable</span>
+            ) : (
+              <Controller
+                name={name}
+                control={control}
+                render={({ field }) => (
+                  <QuantityInput
+                    name={name}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
           </td>
         );
       })}
