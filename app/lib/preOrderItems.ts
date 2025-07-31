@@ -1,16 +1,16 @@
+import { formatISO } from 'date-fns';
 import { type CustomerResponseType } from 'app/api/admin/fetchPreorderCustomer.server';
 import {
   getRequestedLineItems,
   monthlyOrderRange,
   getMonthlyOrderWindowRequestParams,
 } from './preOrderLineItems';
-import { LABEL_PREORDER } from './constants';
 import {
   type PreOrderRequestType,
   type PreorderSingleRequestType,
   type DraftOrderItemType,
 } from './schemas';
-import { formatISO } from 'date-fns';
+import { getTagFromRequest } from './preOrderTags';
 
 type OrderLineItemsType = {
   variantId: DraftOrderItemType['variantId'];
@@ -59,13 +59,6 @@ const getRequestedItems = (
     }, [] as OrderLineItemsType[]);
 };
 
-const getRequestedTags = (
-  customer: CustomerResponseType['customer'],
-  { productModelYear, windowLabel }: PreorderSingleRequestType,
-) => {
-  return `${LABEL_PREORDER}-${customer.sapAccountId}-${productModelYear}-${windowLabel}`;
-};
-
 export const getPreOrderItems = (
   customerData: CustomerResponseType,
   request: PreOrderRequestType,
@@ -81,7 +74,7 @@ export const getPreOrderItems = (
         customer: customerData.customer,
         orderWindowStartDate: next.startDate,
         orderWindowLabel: next.windowLabel,
-        orderTag: getRequestedTags(customerData.customer, next),
+        orderTag: getTagFromRequest(customerData.customer, next),
         items: requestedItem(next.items),
       };
 

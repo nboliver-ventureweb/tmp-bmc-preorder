@@ -21,6 +21,13 @@ const CustomErrorClassSchema = z.enum(CUSTOM_ERROR_CLASS_NAMES);
 const VALIDATION_ERROR_TYPES = ['required'] as const;
 const ValidationErrorSchema = z.enum(VALIDATION_ERROR_TYPES);
 
+const DRAFT_ORDER_ACTION = [
+  'CREATE_DRAFT_ORDER',
+  'UPDATE_DRAFT_ORDER',
+] as const;
+const DraftOrderActionSchema = z.enum(DRAFT_ORDER_ACTION);
+
 export type ApiResponseStatus = z.infer<typeof ApiResponseSchema>;
 export type ValidationErrorType = z.infer<typeof ValidationErrorSchema>;
 export type CustomErrorClassType = z.infer<typeof CustomErrorClassSchema>;
+export type DraftOrderActionType = z.infer<typeof DraftOrderActionSchema>;
