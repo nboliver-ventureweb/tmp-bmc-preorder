@@ -2,34 +2,67 @@
 
 <script type='application/json' id='pre-order-dashboard-settings'>
   {
-    "collectionHandle": {{ block.settings.collection.handle | json }}
+    "collectionHandle": {{ block.settings.collection.handle | json }},
+    "productModelYear": {{ block.settings.product_model_year | json }},
+    "preorderWindowConfiguration": {{ block.settings.preorder_window_configuration | json }}
   }
 </script>
 
-<div id='root'></div>
+{% assign customer_permissions = customer.metafields.custom.function %}
 
-{% comment %} TODO - add pre-order conditions and move app root into if statement {% endcomment %}
-{% comment %}
-  {% assign customer_can_preorder = customer %}
+{% assign customer_can_preorder = false %}
+{% if customer_permissions == 'Order - Early Access' or request.host contains 'vw-test.myshopify.com' %}
+  {% assign customer_can_preorder = true %}
+{% endif %}
 
-  {% if customer_can_preorder or request.design_mode %}
-  {% else %}
-    <div>
-      {{ block.settings.ineligible_text }}
+{% if customer_can_preorder or request.design_mode %}
+  <div id='root'></div>
+{% else %}
+  <div class='rounded-md bg-yellow-50 p-4'>
+    <h3 class='text-lg text-yellow-800 mb-1'>Access denied</h3>
+    <div class='mt-2 text-sm text-yellow-700 [&>:last-child]:mb-0'>
+      {{ block.settings.ineligible_text | default: 'Please contact us to request access.' }}
     </div>
-  {% endif %}
-{% endcomment %}
+  </div>
+{% endif %}
 
 {% schema %}
 {
-  "name": "Pre Order Dashboard",
+  "name": "Preorder Dashboard",
   "target": "section",
   "settings": [
+    {
+      "type": "header",
+      "content": "Preorder Collection"
+    },
     { "type": "collection", "id": "collection", "label": "Collection" },
+
+    {
+      "type": "header",
+      "content": "Preorder Window Configuration"
+    },
+    {
+      "type": "text",
+      "id": "product_model_year",
+      "default": "2027",
+      "label": "Product Model Year",
+      "info": "This will be used to create the draft order tags."
+    },
+    {
+      "type": "metaobject_list",
+      "metaobject_type": "preorder_config",
+      "id": "preorder_window_configuration",
+      "label": "Preorder Window Configuration"
+    },
+    {
+      "type": "header",
+      "content": "Content Settings"
+    },
     {
       "type": "richtext",
       "id": "ineligible_text",
       "label": "Ineligible customer text",
+      "info": "Shown to customers who are not eligible to pre-order.",
       "default": "<p>Please contact us to request access.</p>"
     }
   ]

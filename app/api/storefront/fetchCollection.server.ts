@@ -33,10 +33,14 @@ const COLLECTION_QUERY = /* GraphQL */ `
         nodes {
           handle
           title
+          onlineStoreUrl
           modelYear: metafield(namespace: "custom", key: "model_year") {
             value
           }
           color: metafield(namespace: "custom", key: "color") {
+            value
+          }
+          embargoDate: metafield(namespace: "custom", key: "embargo_date") {
             value
           }
           variants(first: 250) {

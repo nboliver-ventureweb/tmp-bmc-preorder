@@ -1,11 +1,14 @@
 import { ProductVariantRow } from './ProductVariantRow';
 import type { Product } from '../types/storefront';
+import { useApp } from '../hooks/useApp';
 
 interface ProductTableProps {
   products: Product[];
 }
 
 export function ProductTable({ products }: ProductTableProps) {
+  const { orderWindows } = useApp();
+
   return (
     <div className="collection-list__table-wrapper">
       <table>
@@ -24,6 +27,11 @@ export function ProductTable({ products }: ProductTableProps) {
             <th>SKU</th>
             <th>MSRP</th>
             <th>Price</th>
+            {orderWindows.map((window) => (
+              <th key={window.label}>
+                {window.startDateLabel} - {window.endDateLabel}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
