@@ -4,7 +4,7 @@ import {
   type DraftOrderTagActionResult,
 } from './preOrderTags';
 
-type DraftPreOrderType = DraftOrderTagActionResult & {
+export type DraftPreOrderType = DraftOrderTagActionResult & {
   preOrder: PreOrderItemType;
 };
 

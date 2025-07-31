@@ -36,7 +36,7 @@ export const getPreOrderTags = (
   items: PreOrderRequestType,
 ) => [...new Set(items.map((item) => getTagFromRequest(customer, item)))];
 
-export const getDraftOrderAction = ({
+export const getDraftOrderTagAction = ({
   draftOrders,
 }: DraftOrdersByTagsType): DraftOrderTagActionType => {
   return (orderTag: string) => {

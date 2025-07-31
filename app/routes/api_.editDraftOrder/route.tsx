@@ -17,13 +17,13 @@ import {
   getModelYearFromRequest,
   type VariantModelYearType,
 } from 'app/api/admin/fetchVariantModelYear.server';
-import { createDraftOrder } from 'app/api/admin/mutPreorderDraftOrderCreate.server';
+import { createDraftOrder } from 'app/api/admin/mutPreorderDraftOrderEdit.server';
 import {
   DraftOrdersByTagsType,
   fetchDraftOrderByPreorderTags,
 } from 'app/api/admin/fetchDraftOrdersByQuery.server';
 import { getDraftOrderActions } from 'app/lib/draftOrders';
-import { getDraftOrderAction } from 'app/lib/preOrderTags';
+import { getDraftOrderTagAction } from 'app/lib/preOrderTags';
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -147,7 +147,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     draftOrders.status !== 'failure'
       ? (draftOrders as DraftOrdersByTagsType)
       : ({ draftOrders: [], status: 'success' } as DraftOrdersByTagsType);
-  const dItems = getDraftOrderActions(getDraftOrderAction(draftItems), preOrderItems);
+  const dItems = getDraftOrderActions(getDraftOrderTagAction(draftItems), preOrderItems);
   //END TESTING.
 
   return dItems;
