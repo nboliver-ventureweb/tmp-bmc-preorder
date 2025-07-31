@@ -27,8 +27,8 @@ export function ProductTable({ products }: ProductTableProps) {
             <th>SKU</th>
             <th>MSRP</th>
             <th>Price</th>
-            {orderWindows.map((window, index) => (
-              <th key={index}>
+            {orderWindows.map((window) => (
+              <th key={window.label}>
                 {window.startDateLabel} - {window.endDateLabel}
               </th>
             ))}

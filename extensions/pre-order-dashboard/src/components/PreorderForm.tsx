@@ -98,6 +98,7 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
       const result = await response.json();
       console.log('Draft order updated successfully:', result);
     } catch (error) {
+      // TODO add user feedback if error occurs
       console.error('Error submitting preorder form:', error);
     }
   };
