@@ -14,12 +14,12 @@ import {
 import { PreOrderRequestSchema } from '../../lib/schemas';
 import { getPreOrderItems } from 'app/lib/preOrderItems';
 import {
-  getModelYearFromRequest,
-  type VariantModelYearType,
-} from 'app/api/admin/fetchVariantModelYear.server';
-import { createDraftOrder } from 'app/api/admin/mutPreorderDraftOrderEdit.server';
+  getDraftOrderInputParams,
+  getPreOrderDraftOrderInputs,
+  saveDraftOrder,
+} from 'app/api/admin/mutPreorderDraftOrderEdit.server';
 import {
-  DraftOrdersByTagsType,
+  type DraftOrdersByTagsType,
   fetchDraftOrderByPreorderTags,
 } from 'app/api/admin/fetchDraftOrdersByQuery.server';
 import { getDraftOrderActions } from 'app/lib/draftOrders';
@@ -126,29 +126,30 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return apiErrorResponse(new Error('Invalid request payload.')).asJson();
   }
 
-  // TESTING.
-  const preOrderItems = getPreOrderItems(
-    customerGid as CustomerResponseType,
-    parsedPayload,
-  );
-  /*const firstKey = Object.keys(preOrderItems)[1];
-  const firstItem = preOrderItems[firstKey];
-  const result = await createDraftOrder(admin, firstItem);
-  if (result.status == 'failure') {
-    return (result as ApiErrorResponseType).asJson();
-  }*/
-
-  const draftOrders = await fetchDraftOrderByPreorderTags(
+  const existingDraftOrders = await fetchDraftOrderByPreorderTags(
     admin,
     customerGid as CustomerResponseType,
     parsedPayload,
   );
+  // Treat the failed api response as a list of empty nodes which will create a new draft order.
+  // TODO - Discuss with Nic. May need to handle it as a error response.
   const draftItems =
-    draftOrders.status !== 'failure'
-      ? (draftOrders as DraftOrdersByTagsType)
+    existingDraftOrders.status !== 'failure'
+      ? (existingDraftOrders as DraftOrdersByTagsType)
       : ({ draftOrders: [], status: 'success' } as DraftOrdersByTagsType);
-  const dItems = getDraftOrderActions(getDraftOrderTagAction(draftItems), preOrderItems);
-  //END TESTING.
+  const draftPreOrders = getDraftOrderActions(
+    getDraftOrderTagAction(draftItems),
+    getPreOrderItems(customerGid as CustomerResponseType, parsedPayload),
+  );
+  const saveDraftOrderResponse = await saveDraftOrder(
+    admin,
+    draftPreOrders,
+    getDraftOrderInputParams(getPreOrderDraftOrderInputs()),
+  );
 
-  return dItems;
+  if (saveDraftOrderResponse.status === 'failure') {
+    return (saveDraftOrderResponse as ApiErrorResponseType).asJson();
+  }
+
+  return saveDraftOrderResponse;
 };

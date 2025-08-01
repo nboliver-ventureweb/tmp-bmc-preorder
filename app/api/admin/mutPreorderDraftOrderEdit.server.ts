@@ -1,15 +1,23 @@
+import { formatISO9075 } from 'date-fns';
 import { type AdminApiContextWithoutRest } from 'node_modules/@shopify/shopify-app-remix/dist/ts/server/clients';
 import {
   apiErrorResponse,
   type ApiErrorResponseType,
 } from 'app/lib/httpUtils.server';
-import { type ApiResponseStatus } from 'app/lib/constants';
+import {
+  type DraftOrderActionType,
+  type ApiResponseStatus,
+} from 'app/lib/constants';
 import {
   type PreorederDraftOrderUpdateMutation,
   type PreorederDraftOrderCreateMutation,
 } from 'app/types/admin.generated';
-import { type DraftOrderInput } from 'app/types/admin.types.d';
+import {
+  type DraftOrderLineItemInput,
+  type DraftOrderInput,
+} from 'app/types/admin.types.d';
 import { type DraftPreOrderType } from 'app/lib/draftOrders';
+import { type DraftOrderTagUpdateAction } from 'app/lib/preOrderTags';
 
 type EditDraftOrderRequestParams = {
   query:
@@ -18,18 +26,22 @@ type EditDraftOrderRequestParams = {
   variables: DraftOrderInput;
 };
 
-type EditDraftOrderRequestType = {
-  getRequestParams: (
-    draftPreOrder: DraftPreOrderType,
-  ) => EditDraftOrderRequestParams;
-};
+type EditDraftOrderRequestType = (
+  draftPreOrder: DraftPreOrderType,
+) => EditDraftOrderRequestParams;
 
-type SaveDraftOrderType = {
+type DraftPreOrderInputParams = (
+  draftPreOrder: DraftPreOrderType,
+) => DraftOrderInput;
+
+type SaveDraftPreOrderType = {
   status: ApiResponseStatus;
   items: Record<string, DraftPreOrderType>;
 };
 
-type SaveDraftOrderResponseType = SaveDraftOrderType | ApiErrorResponseType;
+type SaveDraftPreOrderResponseType =
+  | SaveDraftPreOrderType
+  | ApiErrorResponseType;
 
 const PREORDER_CREATE_DRAFT_ORDER = /* GraphQL */ `
   #graphql
@@ -53,6 +65,37 @@ const PREORDER_UPDATE_DRAFT_ORDER = /* GraphQL */ `
   }
 `;
 
+const getLineItemParams = (
+  draftPreOrder: DraftPreOrderType,
+): Array<DraftOrderLineItemInput> =>
+  draftPreOrder.preOrder.items.map(({ variantId, qty, requestedDate }) => ({
+    variantId,
+    quantity: qty,
+    customAttributes: [
+      {
+        key: 'Requested Date',
+        value: formatISO9075(requestedDate),
+      },
+    ],
+  }));
+
+const preOrderCreateDraftParams: DraftPreOrderInputParams = (
+  draftPreOrder: DraftPreOrderType,
+) => ({
+  purchasingEntity: {
+    customerId: draftPreOrder.preOrder.customer.id,
+  },
+  tags: [draftPreOrder.preOrder.orderTag],
+  lineItems: getLineItemParams(draftPreOrder),
+});
+
+const preOrderUpdateDraftParams: DraftPreOrderInputParams = (
+  draftPreOrder: DraftPreOrderType,
+) => ({
+  id: (draftPreOrder as DraftOrderTagUpdateAction).draftOrderId,
+  lineItems: getLineItemParams(draftPreOrder),
+});
+
 const getDraftOrderMutationResult = (
   mutData:
     | PreorederDraftOrderCreateMutation
@@ -65,13 +108,45 @@ const getDraftOrderMutationResult = (
   }
 };
 
+export const getPreOrderDraftOrderInputs = (): Record<
+  DraftOrderActionType,
+  DraftPreOrderInputParams
+> => ({
+  CREATE_DRAFT_ORDER: preOrderCreateDraftParams,
+  UPDATE_DRAFT_ORDER: preOrderUpdateDraftParams,
+});
+
+export const getDraftOrderInputParams = (
+  draftOrderInputParams: Record<DraftOrderActionType, DraftPreOrderInputParams>,
+): EditDraftOrderRequestType => {
+  return (draftPreOrder: DraftPreOrderType): EditDraftOrderRequestParams => {
+    const action = draftPreOrder.action;
+    let query: EditDraftOrderRequestParams['query'];
+
+    switch (action) {
+      case 'CREATE_DRAFT_ORDER':
+        query = PREORDER_CREATE_DRAFT_ORDER;
+        console.log({action, query});
+      case 'UPDATE_DRAFT_ORDER':
+        query = PREORDER_UPDATE_DRAFT_ORDER;
+        console.log({action, query});
+    }
+    
+    return {
+      query,
+      variables: draftOrderInputParams[action](draftPreOrder),
+    };
+  };
+};
+
 export const saveDraftOrder = async (
   adminApi: AdminApiContextWithoutRest,
   items: Record<string, DraftPreOrderType>,
-  editDraftRequest: EditDraftOrderRequestType,
-): Promise<SaveDraftOrderResponseType> => {
+  draftInputParams: EditDraftOrderRequestType,
+): Promise<SaveDraftPreOrderResponseType> => {
+  console.log(items);
   const updateRequests = Object.keys(items).map(async (item) => {
-    const params = editDraftRequest.getRequestParams(items[item]);
+    const params = draftInputParams(items[item]);
     const response = await adminApi.graphql(params.query, {
       variables: { input: params.variables },
     });

@@ -7,11 +7,11 @@ import {
 import { type DraftOrderActionType, LABEL_PREORDER } from './constants';
 import { type DraftOrdersByTagsType } from 'app/api/admin/fetchDraftOrdersByQuery.server';
 
-type DraftOrderTagCreateAction = {
+export type DraftOrderTagCreateAction = {
   action: DraftOrderActionType;
 };
 
-type DraftOrderTagUpdateAction = {
+export type DraftOrderTagUpdateAction = {
   action: DraftOrderActionType;
   draftOrderId: DraftOrder['id'];
 };
