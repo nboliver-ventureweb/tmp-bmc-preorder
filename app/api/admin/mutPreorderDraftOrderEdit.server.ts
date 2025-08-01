@@ -1,31 +1,35 @@
 import { type AdminApiContextWithoutRest } from 'node_modules/@shopify/shopify-app-remix/dist/ts/server/clients';
-import { formatISO9075 } from 'date-fns';
-import { type PreOrderItemType } from 'app/lib/preOrderItems';
 import {
   apiErrorResponse,
   type ApiErrorResponseType,
 } from 'app/lib/httpUtils.server';
+import { type ApiResponseStatus } from 'app/lib/constants';
 import {
-  DraftOrderActionType,
-  type ApiResponseStatus,
-} from 'app/lib/constants';
-import {
-  PreorederDraftOrderUpdateMutation,
+  type PreorederDraftOrderUpdateMutation,
   type PreorederDraftOrderCreateMutation,
 } from 'app/types/admin.generated';
 import { type DraftOrderInput } from 'app/types/admin.types.d';
-import { DraftPreOrderType } from 'app/lib/draftOrders';
+import { type DraftPreOrderType } from 'app/lib/draftOrders';
 
-type PreOrderCreateDraftOrderType = {
-  status: ApiResponseStatus;
-  draftOrderId: NonNullable<
-    PreorederDraftOrderCreateMutation['draftOrderCreate']
-  >['draftOrder'];
+type EditDraftOrderRequestParams = {
+  query:
+    | typeof PREORDER_CREATE_DRAFT_ORDER
+    | typeof PREORDER_UPDATE_DRAFT_ORDER;
+  variables: DraftOrderInput;
 };
 
-type PreOrderCreateDraftOrderResponseType =
-  | PreOrderCreateDraftOrderType
-  | ApiErrorResponseType;
+type EditDraftOrderRequestType = {
+  getRequestParams: (
+    draftPreOrder: DraftPreOrderType,
+  ) => EditDraftOrderRequestParams;
+};
+
+type SaveDraftOrderType = {
+  status: ApiResponseStatus;
+  items: Record<string, DraftPreOrderType>;
+};
+
+type SaveDraftOrderResponseType = SaveDraftOrderType | ApiErrorResponseType;
 
 const PREORDER_CREATE_DRAFT_ORDER = /* GraphQL */ `
   #graphql
@@ -49,24 +53,23 @@ const PREORDER_UPDATE_DRAFT_ORDER = /* GraphQL */ `
   }
 `;
 
-type EditDraftOrderRequestParams = {
-  query:
-    | typeof PREORDER_CREATE_DRAFT_ORDER
-    | typeof PREORDER_UPDATE_DRAFT_ORDER;
-  variables: DraftOrderInput;
+const getDraftOrderMutationResult = (
+  mutData:
+    | PreorederDraftOrderCreateMutation
+    | PreorederDraftOrderUpdateMutation,
+) => {
+  if ('draftOrderCreate' in mutData) {
+    return mutData.draftOrderCreate?.draftOrder;
+  } else if ('draftOrderUpdate' in mutData) {
+    return mutData.draftOrderUpdate?.draftOrder;
+  }
 };
 
-type EditDraftOrderRequestType = {
-  getRequestParams: (
-    draftPreOrder: DraftPreOrderType,
-  ) => EditDraftOrderRequestParams;
-};
-
-const saveDraftOrder = async (
+export const saveDraftOrder = async (
   adminApi: AdminApiContextWithoutRest,
   items: Record<string, DraftPreOrderType>,
   editDraftRequest: EditDraftOrderRequestType,
-) => {
+): Promise<SaveDraftOrderResponseType> => {
   const updateRequests = Object.keys(items).map(async (item) => {
     const params = editDraftRequest.getRequestParams(items[item]);
     const response = await adminApi.graphql(params.query, {
@@ -74,58 +77,48 @@ const saveDraftOrder = async (
     });
 
     const { data } = await response.json();
-    const createDraftId = (data as PreorederDraftOrderCreateMutation)
-      .draftOrderCreate?.draftOrder?.id;
-    const updateDraftId = (data as PreorederDraftOrderUpdateMutation)
-      .draftOrderUpdate?.draftOrder?.id;
-    if (createDraftId) {
-      return createDraftId;
+    if (!data) {
+      throw new Error(
+        `Admin api did to return a response for window ${items[item].preOrder.orderWindowLabel} by customer ${items[item].preOrder.customer.id}`,
+      );
     }
 
-    if (updateDraftId) {
-      return updateDraftId;
-    }
-
-    throw new Error(
-      `Failed to save draft order for window ${items[item].preOrder.orderWindowLabel} by customer ${items[item].preOrder.customer.id}`,
-    );
-  });
-};
-
-export const createDraftOrder = async (
-  adminApi: AdminApiContextWithoutRest,
-  item: PreOrderItemType,
-): Promise<PreOrderCreateDraftOrderResponseType> => {
-  try {
-    const response = await adminApi.graphql(PREORDER_CREATE_DRAFT_ORDER, {
-      variables: {
-        input: {
-          purchasingEntity: {
-            customerId: item.customer.id,
-          },
-          tags: [item.orderTag],
-          lineItems: item.items.map(({ variantId, qty, requestedDate }) => ({
-            variantId,
-            quantity: qty,
-            customAttributes: [
-              {
-                key: 'Requested Date',
-                value: formatISO9075(requestedDate),
-              },
-            ],
-          })),
-        },
-      },
-    });
-
-    const { data } = await response.json();
-    if (!data?.draftOrderCreate?.draftOrder) {
-      return apiErrorResponse(new Error('Failed to create draft order.'));
+    const draftItem = getDraftOrderMutationResult(data);
+    if (!draftItem?.id) {
+      throw new Error(
+        `Admin api did to return a draft order id for window ${items[item].preOrder.orderWindowLabel} by customer ${items[item].preOrder.customer.id}`,
+      );
     }
 
     return {
+      itemKey: item,
+      draftId: draftItem.id,
+    };
+  });
+
+  try {
+    const draftOrderIds = await Promise.all(updateRequests);
+    const result = Object.keys(items).reduce(
+      (acc, next) => {
+        const dItem = draftOrderIds.find((dItem) => dItem.itemKey === next);
+        if (!dItem) {
+          acc[next] = items[next];
+          return acc;
+        }
+
+        acc[next] = {
+          ...items[next],
+          draftOrderId: dItem.draftId,
+        };
+
+        return acc;
+      },
+      {} as Record<string, DraftPreOrderType>,
+    );
+
+    return {
       status: 'success',
-      draftOrderId: data.draftOrderCreate.draftOrder,
+      items: result,
     };
   } catch (err) {
     return apiErrorResponse(err as Error, 400);
