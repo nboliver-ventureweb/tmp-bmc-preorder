@@ -13,17 +13,24 @@ import {
   type PreorederDraftOrderCreateMutation,
 } from 'app/types/admin.generated';
 import {
-  type DraftOrderLineItemInput,
   type DraftOrderInput,
+  type DraftOrderLineItemInput,
 } from 'app/types/admin.types.d';
 import { type DraftPreOrderType } from 'app/lib/draftOrders';
 import { type DraftOrderTagUpdateAction } from 'app/lib/preOrderTags';
+
+type QueryParams =
+  | {
+      id: string;
+      input: DraftOrderInput;
+    }
+  | { input: DraftOrderInput };
 
 type EditDraftOrderRequestParams = {
   query:
     | typeof PREORDER_CREATE_DRAFT_ORDER
     | typeof PREORDER_UPDATE_DRAFT_ORDER;
-  variables: DraftOrderInput;
+  variables: QueryParams;
 };
 
 type EditDraftOrderRequestType = (
@@ -32,7 +39,7 @@ type EditDraftOrderRequestType = (
 
 type DraftPreOrderInputParams = (
   draftPreOrder: DraftPreOrderType,
-) => DraftOrderInput;
+) => QueryParams;
 
 type SaveDraftPreOrderType = {
   status: ApiResponseStatus;
@@ -82,18 +89,22 @@ const getLineItemParams = (
 const preOrderCreateDraftParams: DraftPreOrderInputParams = (
   draftPreOrder: DraftPreOrderType,
 ) => ({
-  purchasingEntity: {
-    customerId: draftPreOrder.preOrder.customer.id,
+  input: {
+    purchasingEntity: {
+      customerId: draftPreOrder.preOrder.customer.id,
+    },
+    tags: [draftPreOrder.preOrder.orderTag],
+    lineItems: getLineItemParams(draftPreOrder),
   },
-  tags: [draftPreOrder.preOrder.orderTag],
-  lineItems: getLineItemParams(draftPreOrder),
 });
 
 const preOrderUpdateDraftParams: DraftPreOrderInputParams = (
   draftPreOrder: DraftPreOrderType,
 ) => ({
   id: (draftPreOrder as DraftOrderTagUpdateAction).draftOrderId,
-  lineItems: getLineItemParams(draftPreOrder),
+  input: {
+    lineItems: getLineItemParams(draftPreOrder),
+  },
 });
 
 const getDraftOrderMutationResult = (
@@ -126,12 +137,12 @@ export const getDraftOrderInputParams = (
     switch (action) {
       case 'CREATE_DRAFT_ORDER':
         query = PREORDER_CREATE_DRAFT_ORDER;
-        console.log({action, query});
+        break;
       case 'UPDATE_DRAFT_ORDER':
         query = PREORDER_UPDATE_DRAFT_ORDER;
-        console.log({action, query});
+        break;
     }
-    
+
     return {
       query,
       variables: draftOrderInputParams[action](draftPreOrder),
@@ -144,13 +155,11 @@ export const saveDraftOrder = async (
   items: Record<string, DraftPreOrderType>,
   draftInputParams: EditDraftOrderRequestType,
 ): Promise<SaveDraftPreOrderResponseType> => {
-  console.log(items);
   const updateRequests = Object.keys(items).map(async (item) => {
-    const params = draftInputParams(items[item]);
-    const response = await adminApi.graphql(params.query, {
-      variables: { input: params.variables },
+    const { query, variables } = draftInputParams(items[item]);
+    const response = await adminApi.graphql(query, {
+      variables,
     });
-
     const { data } = await response.json();
     if (!data) {
       throw new Error(

@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://sic-alarm-labor-vcr.trycloudflare.com"
+application_url = "https://jews-cash-costumes-cm.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,10 +26,10 @@ api_version = "2025-04"
 scopes = "write_products,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,read_customers,write_draft_orders"
 
 [auth]
-redirect_urls = ["https://sic-alarm-labor-vcr.trycloudflare.com/auth/callback", "https://sic-alarm-labor-vcr.trycloudflare.com/auth/shopify/callback", "https://sic-alarm-labor-vcr.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://jews-cash-costumes-cm.trycloudflare.com/auth/callback", "https://jews-cash-costumes-cm.trycloudflare.com/auth/shopify/callback", "https://jews-cash-costumes-cm.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://sic-alarm-labor-vcr.trycloudflare.com"
+url = "https://jews-cash-costumes-cm.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 
