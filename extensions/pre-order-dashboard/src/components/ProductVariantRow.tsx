@@ -41,10 +41,6 @@ export const ProductVariantRow = ({
 
   const price = useMoney(variant.price);
 
-  if (product.embargoDate?.value) {
-    console.log(product);
-  }
-
   return (
     <tr>
       <td className="collection-list__thumbnail">

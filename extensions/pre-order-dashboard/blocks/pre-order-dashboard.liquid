@@ -11,7 +11,7 @@
 {% assign customer_permissions = customer.metafields.custom.function %}
 
 {% assign customer_can_preorder = false %}
-{% if customer_permissions == 'Order - Early Access' or request.host contains 'vw-test.myshopify.com' %}
+{% if customer_permissions == 'Order - Early Access' %}
   {% assign customer_can_preorder = true %}
 {% endif %}
 
@@ -21,7 +21,7 @@
   <div class='rounded-md bg-yellow-50 p-4'>
     <h3 class='text-lg text-yellow-800 mb-1'>Access denied</h3>
     <div class='mt-2 text-sm text-yellow-700 [&>:last-child]:mb-0'>
-      {{ block.settings.ineligible_text | default: 'Please contact us to request access.' }}
+      {{ block.settings.ineligible_text | default: 'Please log in or contact us to request access.' }}
     </div>
   </div>
 {% endif %}

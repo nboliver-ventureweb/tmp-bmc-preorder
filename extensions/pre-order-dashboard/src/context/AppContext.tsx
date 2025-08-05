@@ -50,6 +50,14 @@ const AppProvider = ({
     );
   }
 
+  if (!settings.productModelYear) {
+    return (
+      <Alert>
+        Product model year is not set. Please check configuration settings.
+      </Alert>
+    );
+  }
+
   return <AppContext value={{ settings, orderWindows }}>{children}</AppContext>;
 };
 
