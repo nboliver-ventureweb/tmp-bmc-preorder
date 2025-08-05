@@ -28,7 +28,7 @@ export const getTagFromRequest = (
   customer: CustomerResponseType['customer'],
   { productModelYear, windowLabel }: PreorderSingleRequestType,
 ) => {
-  return `${LABEL_PREORDER}-${customer.sapAccountId}-${productModelYear}-${windowLabel}`;
+  return `${LABEL_PREORDER}-${customer.companyExternalId}-${productModelYear}-${windowLabel}`;
 };
 
 export const getPreOrderTags = (

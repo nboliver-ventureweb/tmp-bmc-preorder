@@ -6,7 +6,6 @@ import {
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
 import {
-  METAFIELD_KEY_CONTACTID,
   METAFIELD_KEY_PREORDER_PRIORITY,
   METAFIELD_NAMESPACE_CUSTOM,
   type ApiResponseStatus,
@@ -18,14 +17,14 @@ import { type CompanyContact } from 'app/types/admin.types';
 
 type CustomerCompany = Pick<
   CompanyContact['company'],
-  'id' | 'name' | 'metafield'
+  'id' | 'externalId' | 'metafield'
 >;
 
 type CustomerQueryResponseType = {
   id: CustomerQueryType['id'];
   email: NonNullable<CustomerQueryType['defaultEmailAddress']>['emailAddress'];
   companyId: CustomerCompany['id'];
-  sapAccountId: NonNullable<CustomerQueryType['sapAccountId']>['value'];
+  companyExternalId: NonNullable<CustomerCompany['externalId']>;
   preOrderPriority: NonNullable<CustomerCompany['metafield']>['value'];
 };
 
@@ -41,22 +40,17 @@ const CUSTOMER_QUERY = /* GraphQL */ `
   query GetCustomer(
     $id: ID!
     $namespaceCustom: String!
-    $keyContactID: String!
     $keyPreOrderPriority: String!
   ) {
     customer(id: $id) {
       id
-      tags
       defaultEmailAddress {
         emailAddress
-      }
-      sapAccountId: metafield(namespace: $namespaceCustom, key: $keyContactID) {
-        ...metafieldValue
       }
       companyContactProfiles {
         company {
           id
-          name
+          externalId
           metafield(namespace: $namespaceCustom, key: $keyPreOrderPriority) {
             ...metafieldValue
           }
@@ -82,7 +76,6 @@ export const authCustomerFromRequest = async (
       variables: {
         id: getGIDFromId(customerId, 'Customer'),
         namespaceCustom: METAFIELD_NAMESPACE_CUSTOM,
-        keyContactID: METAFIELD_KEY_CONTACTID,
         keyPreOrderPriority: METAFIELD_KEY_PREORDER_PRIORITY,
       },
     });
@@ -103,13 +96,13 @@ export const authCustomerFromRequest = async (
     const { emailAddress } = authResult.defaultEmailAddress as NonNullable<
       CustomerQueryType['defaultEmailAddress']
     >;
-    const { value: sapAccountId } = authResult.sapAccountId as NonNullable<
-      CustomerQueryType['sapAccountId']
-    >;
     const [companyProfile] = authResult.companyContactProfiles as [
       CompanyContact,
       ...CompanyContact[],
     ];
+    const externalId = companyProfile.company.externalId as NonNullable<
+      CustomerCompany['externalId']
+    >;
     const contact = companyProfile.company.metafield as NonNullable<
       CustomerCompany['metafield']
     >;
@@ -120,7 +113,7 @@ export const authCustomerFromRequest = async (
         id: authResult.id,
         email: emailAddress,
         companyId: companyProfile.company.id,
-        sapAccountId,
+        companyExternalId: externalId,
         preOrderPriority: contact.value,
       },
     };

@@ -1,10 +1,8 @@
 import { type MetafieldOwnerType } from 'app/types/admin.types';
 import {
-  METAFIELD_KEY_CONTACTID,
   METAFIELD_KEY_PREORDER_PRIORITY,
   METAFIELD_NAMESPACE_CUSTOM,
   METAFIELD_OWNERTYPE_COMPANY,
-  METAFIELD_OWNERTYPE_CUSTOMER,
 } from './constants';
 import { type CustomerQueryType } from './schemas';
 import { checkMetafieldValue } from './utils';
@@ -57,21 +55,12 @@ const emailFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
 });
 
 const sapFieldHandler = createAuthHandler<CustomerQueryType>((customer) => {
-  if (!customer.sapAccountId) {
+  if (!customer.companyContactProfiles.length) {
     return null;
   }
 
-  if (
-    !checkMetafieldValue(
-      {
-        namespace: METAFIELD_NAMESPACE_CUSTOM,
-        key: METAFIELD_KEY_CONTACTID,
-        ownerType: METAFIELD_OWNERTYPE_CUSTOMER as MetafieldOwnerType,
-        cb: (value) => value !== '',
-      },
-      customer.sapAccountId,
-    )
-  ) {
+  const [firstItem] = customer.companyContactProfiles;
+  if (!firstItem.company.externalId) {
     return null;
   }
 
