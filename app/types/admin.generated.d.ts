@@ -45,7 +45,7 @@ export type PreorederDraftOrderCreateMutationVariables = AdminTypes.Exact<{
 }>;
 
 
-export type PreorederDraftOrderCreateMutation = { draftOrderCreate?: AdminTypes.Maybe<{ draftOrder?: AdminTypes.Maybe<Pick<AdminTypes.DraftOrder, 'id'>> }> };
+export type PreorederDraftOrderCreateMutation = { draftOrderCreate?: AdminTypes.Maybe<{ draftOrder?: AdminTypes.Maybe<Pick<AdminTypes.DraftOrder, 'id'>>, userErrors: Array<Pick<AdminTypes.UserError, 'field' | 'message'>> }> };
 
 export type PreorederDraftOrderUpdateMutationVariables = AdminTypes.Exact<{
   id: AdminTypes.Scalars['ID']['input'];
@@ -53,7 +53,7 @@ export type PreorederDraftOrderUpdateMutationVariables = AdminTypes.Exact<{
 }>;
 
 
-export type PreorederDraftOrderUpdateMutation = { draftOrderUpdate?: AdminTypes.Maybe<{ draftOrder?: AdminTypes.Maybe<Pick<AdminTypes.DraftOrder, 'id'>> }> };
+export type PreorederDraftOrderUpdateMutation = { draftOrderUpdate?: AdminTypes.Maybe<{ draftOrder?: AdminTypes.Maybe<Pick<AdminTypes.DraftOrder, 'id'>>, userErrors: Array<Pick<AdminTypes.UserError, 'field' | 'message'>> }> };
 
 interface GeneratedQueryTypes {
   "\n  #graphql\n  query GetDraftOrdersByQuery($limit: Int!, $query: String!) {\n    draftOrders(first: $limit, query: $query) {\n      nodes {\n        id\n        tags\n      }\n    }\n  }\n": {return: GetDraftOrdersByQueryQuery, variables: GetDraftOrdersByQueryQueryVariables},
@@ -62,8 +62,8 @@ interface GeneratedQueryTypes {
 }
 
 interface GeneratedMutationTypes {
-  "\n  #graphql\n  mutation preorederDraftOrderCreate($input: DraftOrderInput!) {\n    draftOrderCreate(input: $input) {\n      draftOrder {\n        id\n      }\n    }\n  }\n": {return: PreorederDraftOrderCreateMutation, variables: PreorederDraftOrderCreateMutationVariables},
-  "\n  #graphql\n  mutation preorederDraftOrderUpdate($id: ID!, $input: DraftOrderInput!) {\n    draftOrderUpdate(id: $id, input: $input) {\n      draftOrder {\n        id\n      }\n    }\n  }\n": {return: PreorederDraftOrderUpdateMutation, variables: PreorederDraftOrderUpdateMutationVariables},
+  "\n  #graphql\n  mutation preorederDraftOrderCreate($input: DraftOrderInput!) {\n    draftOrderCreate(input: $input) {\n      draftOrder {\n        id\n      }\n      userErrors {\n        field\n        message\n      }\n    }\n  }\n": {return: PreorederDraftOrderCreateMutation, variables: PreorederDraftOrderCreateMutationVariables},
+  "\n  #graphql\n  mutation preorederDraftOrderUpdate($id: ID!, $input: DraftOrderInput!) {\n    draftOrderUpdate(id: $id, input: $input) {\n      draftOrder {\n        id\n      }\n      userErrors {\n        field\n        message\n      }\n    }\n  }\n": {return: PreorederDraftOrderUpdateMutation, variables: PreorederDraftOrderUpdateMutationVariables},
 }
 declare module '@shopify/admin-api-client' {
   type InputMaybe<T> = AdminTypes.InputMaybe<T>;

@@ -14,7 +14,7 @@ const ApiResponseSchema = z.enum(API_RESPONSE_STATUS);
 
 const CUSTOM_ERROR_CLASS_NAMES = [
   'NULL_DATA_ERROR',
-  'VALIDATION_ERROR',
+  'KEY_VALUE_ERROR',
 ] as const;
 const CustomErrorClassSchema = z.enum(CUSTOM_ERROR_CLASS_NAMES);
 

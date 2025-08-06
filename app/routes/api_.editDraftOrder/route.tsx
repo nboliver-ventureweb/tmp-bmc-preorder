@@ -17,6 +17,7 @@ import {
   getDraftOrderInputParams,
   getPreOrderDraftOrderInputs,
   saveDraftOrder,
+  saveDraftOrderGen,
 } from 'app/api/admin/mutPreorderDraftOrderEdit.server';
 import {
   type DraftOrdersByTagsType,
@@ -141,11 +142,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     getDraftOrderTagAction(draftItems),
     getPreOrderItems(customerGid as CustomerResponseType, parsedPayload),
   );
-  const saveDraftOrderResponse = await saveDraftOrder(
+  const saveDraftsGen = saveDraftOrderGen(
     admin,
     draftPreOrders,
     getDraftOrderInputParams(getPreOrderDraftOrderInputs()),
   );
+  const saveDraftOrderResponse = await saveDraftOrder(saveDraftsGen, draftPreOrders);
 
   if (saveDraftOrderResponse.status === 'failure') {
     return (saveDraftOrderResponse as ApiErrorResponseType).asJson();

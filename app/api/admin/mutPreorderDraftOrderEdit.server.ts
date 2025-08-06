@@ -13,11 +13,17 @@ import {
   type PreorederDraftOrderCreateMutation,
 } from 'app/types/admin.generated';
 import {
+  type DraftOrder,
   type DraftOrderInput,
   type DraftOrderLineItemInput,
 } from 'app/types/admin.types.d';
 import { type DraftPreOrderType } from 'app/lib/draftOrders';
 import { type DraftOrderTagUpdateAction } from 'app/lib/preOrderTags';
+import {
+  getKeyValueErrorFromUserErrors,
+  NullDataError,
+  type ErrorMessageType,
+} from 'app/lib/errors';
 
 type QueryParams =
   | {
@@ -57,6 +63,10 @@ const PREORDER_CREATE_DRAFT_ORDER = /* GraphQL */ `
       draftOrder {
         id
       }
+      userErrors {
+        field
+        message
+      }
     }
   }
 `;
@@ -67,6 +77,10 @@ const PREORDER_UPDATE_DRAFT_ORDER = /* GraphQL */ `
     draftOrderUpdate(id: $id, input: $input) {
       draftOrder {
         id
+      }
+      userErrors {
+        field
+        message
       }
     }
   }
@@ -108,15 +122,27 @@ const preOrderUpdateDraftParams: DraftPreOrderInputParams = (
 });
 
 const getDraftOrderMutationResult = (
+  errMsgCtx: ErrorMessageType,
   mutData:
     | PreorederDraftOrderCreateMutation
     | PreorederDraftOrderUpdateMutation,
 ) => {
+  let pResult = null;
   if ('draftOrderCreate' in mutData) {
-    return mutData.draftOrderCreate?.draftOrder;
+    pResult = mutData.draftOrderCreate;
   } else if ('draftOrderUpdate' in mutData) {
-    return mutData.draftOrderUpdate?.draftOrder;
+    pResult = mutData.draftOrderUpdate;
   }
+
+  if (!pResult?.draftOrder && !pResult?.userErrors) {
+    return new NullDataError(errMsgCtx());
+  }
+
+  if (!pResult?.draftOrder && pResult.userErrors) {
+    return getKeyValueErrorFromUserErrors(errMsgCtx, pResult.userErrors);
+  }
+
+  return pResult.draftOrder as NonNullable<Pick<DraftOrder, 'id'>>;
 };
 
 export const getPreOrderDraftOrderInputs = (): Record<
@@ -150,61 +176,61 @@ export const getDraftOrderInputParams = (
   };
 };
 
-export const saveDraftOrder = async (
+const getCtxErrorMsg =
+  (dItem: DraftPreOrderType): ErrorMessageType =>
+  () =>
+    `Admin api did to return a draft order id for window ${dItem.preOrder.orderWindowLabel} by customer ${dItem.preOrder.customer.id}`;
+
+export async function* saveDraftOrderGen(
   adminApi: AdminApiContextWithoutRest,
   items: Record<string, DraftPreOrderType>,
   draftInputParams: EditDraftOrderRequestType,
-): Promise<SaveDraftPreOrderResponseType> => {
-  const updateRequests = Object.keys(items).map(async (item) => {
-    const { query, variables } = draftInputParams(items[item]);
+) {
+  for (const dKey of Object.keys(items)) {
+    const { query, variables } = draftInputParams(items[dKey]);
     const response = await adminApi.graphql(query, {
       variables,
     });
+    const errMsgCtx = getCtxErrorMsg(items[dKey]);
     const { data } = await response.json();
     if (!data) {
-      throw new Error(
-        `Admin api did to return a response for window ${items[item].preOrder.orderWindowLabel} by customer ${items[item].preOrder.customer.id}`,
-      );
+      throw new Error(errMsgCtx());
     }
 
-    const draftItem = getDraftOrderMutationResult(data);
-    if (!draftItem?.id) {
-      throw new Error(
-        `Admin api did to return a draft order id for window ${items[item].preOrder.orderWindowLabel} by customer ${items[item].preOrder.customer.id}`,
-      );
+    const draftItem = getDraftOrderMutationResult(errMsgCtx, data);
+    if (draftItem instanceof Error) {
+      throw draftItem;
     }
 
-    return {
-      itemKey: item,
+    yield {
+      itemKey: dKey,
       draftId: draftItem.id,
     };
-  });
-
-  try {
-    const draftOrderIds = await Promise.all(updateRequests);
-    const result = Object.keys(items).reduce(
-      (acc, next) => {
-        const dItem = draftOrderIds.find((dItem) => dItem.itemKey === next);
-        if (!dItem) {
-          acc[next] = items[next];
-          return acc;
-        }
-
-        acc[next] = {
-          ...items[next],
-          draftOrderId: dItem.draftId,
-        };
-
-        return acc;
-      },
-      {} as Record<string, DraftPreOrderType>,
-    );
-
-    return {
-      status: 'success',
-      items: result,
-    };
-  } catch (err) {
-    return apiErrorResponse(err as Error, 400);
   }
+}
+
+export const saveDraftOrder = async (
+  saveDraftResponses: AsyncGenerator<{ itemKey: string; draftId: string }>,
+  items: Record<string, DraftPreOrderType>,
+): Promise<SaveDraftPreOrderResponseType> => {
+  const result = {} as Record<string, DraftPreOrderType>;
+  for await (const draftResponse of saveDraftResponses) {
+    try {
+      if (!items[draftResponse.itemKey]) {
+        continue;
+      }
+
+      result[draftResponse.itemKey] = {
+        ...items[draftResponse.itemKey],
+        draftOrderId: draftResponse.draftId,
+      };
+    } catch (err) {
+      return apiErrorResponse(err as Error, 400);
+    }
+  }
+
+  return {
+    status: 'success',
+    items: result,
+  };
 };

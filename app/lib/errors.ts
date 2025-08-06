@@ -1,12 +1,23 @@
-import {
-  type CustomErrorClassType,
-  type ValidationErrorType,
-} from './constants';
+import { type CustomErrorClassType } from './constants';
+import { type UserError } from 'app/types/admin.types';
 
-type ErrorDetail = {
-  type: ValidationErrorType;
-  field: string;
-  message: string;
+type ErrorDetail<T> = {
+  key: T;
+  message: T;
+};
+
+export type ErrorMessageType = () => string;
+
+export const getKeyValueErrorFromUserErrors = (
+  ctxMsg: ErrorMessageType,
+  userErrors: Array<Pick<UserError, 'field' | 'message'>>,
+): KeyValueError<string> => {
+  const errorDetails = userErrors.map((eItem) => ({
+    key: eItem.field?.join('.') || '',
+    message: eItem.message,
+  }));
+
+  return new KeyValueError<string>(ctxMsg(), errorDetails);
 };
 
 export class NullDataError extends Error {
@@ -22,21 +33,21 @@ export class NullDataError extends Error {
   }
 }
 
-export class ValidationError extends Error {
+export class KeyValueError<T> extends Error {
   name: CustomErrorClassType;
-  details: ErrorDetail[];
+  details: ErrorDetail<T>[];
 
   constructor(
     message: string,
-    details: ErrorDetail[] = [],
+    details: ErrorDetail<T>[] = [],
     options?: { cause?: any },
   ) {
     super(message, options);
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, ValidationError);
+      Error.captureStackTrace(this, KeyValueError);
     }
 
-    this.name = 'VALIDATION_ERROR';
+    this.name = 'KEY_VALUE_ERROR';
     this.details = details;
   }
 }

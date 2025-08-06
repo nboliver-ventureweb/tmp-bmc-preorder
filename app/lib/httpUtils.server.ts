@@ -1,6 +1,6 @@
 import { GraphqlQueryError } from '@shopify/shopify-api';
 import { type ApiResponseStatus } from './constants';
-import { NullDataError, ValidationError } from './errors';
+import { NullDataError, KeyValueError } from './errors';
 
 type ErrorJsonType = {
   error: string;
@@ -37,7 +37,7 @@ export const errorResponse = <T extends Error>(
       };
     }
 
-    if (err instanceof ValidationError) {
+    if (err instanceof KeyValueError) {
       return {
         error: err.message,
         name: err.name,
