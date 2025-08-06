@@ -1,4 +1,4 @@
-import { useProducts } from '../hooks/useProducts';
+import { useProductsQuery } from '../hooks/useProducts';
 import { Filters } from './Filters';
 
 import { useFilters } from '../hooks/useFilters';
@@ -7,27 +7,43 @@ import { PreorderForm } from './PreorderForm';
 import type { InitialDataType } from '../types/app';
 import { LoadingSpinner } from './LoadingSpinner';
 import { useApp } from '../hooks/useApp';
+import { useDraftOrdersQuery } from '../hooks/useDraftOrders';
+import { Alert } from './Alert';
 
 export function Layout() {
   const {
     settings: { collectionHandle },
   } = useApp();
   const { appliedFilters, sortKey } = useFilters();
-  const [initialData, setInitialData] = useState<InitialDataType>(null);
+  const [initialProductData, setInitialProductData] =
+    useState<InitialDataType>(null);
 
-  const { data, isPending, isError, error, isFetching } = useProducts({
+  const {
+    data: dataDraftOrders,
+    isPending: isPendingDraftOrders,
+    isError: isErrorDraftOrders,
+    error: errorDraftOrders,
+  } = useDraftOrdersQuery();
+
+  const {
+    data: dataProducts,
+    isPending: isPendingProducts,
+    isError: isErrorProducts,
+    error: errorProducts,
+    isFetching: isFetchingProducts,
+  } = useProductsQuery({
     collectionHandle,
     sortKey,
     filters: appliedFilters,
   });
 
   useEffect(() => {
-    if (data && !initialData) {
-      setInitialData(data);
+    if (dataProducts && !initialProductData) {
+      setInitialProductData(dataProducts);
     }
-  }, [data, initialData]);
+  }, [dataProducts, initialProductData]);
 
-  if (isPending) {
+  if (isPendingProducts || isPendingDraftOrders) {
     return (
       <div className="p-10 flex items-center justify-center">
         <LoadingSpinner isLoading={true} />
@@ -35,15 +51,18 @@ export function Layout() {
     );
   }
 
-  if (isError) {
-    return (
-      <div>
-        Error Message: {error instanceof Error ? error.message : String(error)}
-      </div>
-    );
+  const ErrorMessage = ({ error }: { error: typeof errorProducts }) => (
+    <Alert>{error instanceof Error ? error.message : String(error)}</Alert>
+  );
+
+  if (isErrorProducts) {
+    return <ErrorMessage error={errorProducts} />;
+  }
+  if (isErrorDraftOrders) {
+    return <ErrorMessage error={errorDraftOrders} />;
   }
 
-  if (!data || !data.products) {
+  if (!dataProducts || !dataProducts.products) {
     return (
       <div className="page-width page-content text-center">
         <header className="section-header section-header--404">
@@ -58,7 +77,7 @@ export function Layout() {
     );
   }
 
-  const { products, availableFilters } = data || {};
+  const { products, availableFilters } = dataProducts || {};
 
   return (
     <div>
@@ -68,9 +87,16 @@ export function Layout() {
       <div className="relative">
         <p>Collection Handle: {collectionHandle}</p>
         <div className="collection-list">
-          <Filters isLoading={isFetching} availableFilters={availableFilters} />
+          <Filters
+            isLoading={isFetchingProducts}
+            availableFilters={availableFilters}
+          />
 
-          <PreorderForm initialData={initialData} products={products} />
+          <PreorderForm
+            initialProductData={initialProductData}
+            initialQuantities={dataDraftOrders}
+            products={products}
+          />
         </div>
       </div>
     </div>

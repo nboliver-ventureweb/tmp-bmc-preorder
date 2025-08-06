@@ -3,7 +3,7 @@
 client_id = "f15aeb49cf42209b2262a9f8801c4d1e"
 name = "bmc-b2b-preorder-app"
 handle = "bmc-b2b-preorder-app"
-application_url = "https://wi-mario-attached-compiler.trycloudflare.com"
+application_url = "https://phi-ee-commit-previous.trycloudflare.com"
 embedded = true
 
 [build]
@@ -26,10 +26,10 @@ api_version = "2025-04"
 scopes = "write_products,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,read_customers,write_draft_orders"
 
 [auth]
-redirect_urls = ["https://wi-mario-attached-compiler.trycloudflare.com/auth/callback", "https://wi-mario-attached-compiler.trycloudflare.com/auth/shopify/callback", "https://wi-mario-attached-compiler.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://phi-ee-commit-previous.trycloudflare.com/auth/callback", "https://phi-ee-commit-previous.trycloudflare.com/auth/shopify/callback", "https://phi-ee-commit-previous.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://wi-mario-attached-compiler.trycloudflare.com"
+url = "https://phi-ee-commit-previous.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 

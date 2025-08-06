@@ -26,7 +26,7 @@ import {
 import { getDraftOrderActions } from 'app/lib/draftOrders';
 import { getDraftOrderTagAction } from 'app/lib/preOrderTags';
 
-export const loader = async ({ request, params }: LoaderFunctionArgs) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
   if (!admin) {
     throw Response.json('Unauthorized', { status: 401 });
@@ -37,65 +37,18 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     throw (customerGid as ApiErrorResponseType).asResponse();
   }
 
-  // TESTING Payload.
-  const testPayload = PreOrderRequestSchema.parse([
-    {
-      startDate: '2025-01-01',
-      windowLabel: 'W1',
-      productModelYear: '2024',
-      items: [
-        {
-          variantId: '46719279923387',
-          qty: 1,
-        },
-        {
-          variantId: '46719279956155',
-          qty: 2,
-        },
-        {
-          variantId: '46719279988923',
-          qty: 10,
-        },
-      ],
-    },
-    {
-      startDate: '2025-07-01',
-      windowLabel: 'W2',
-      productModelYear: '2025',
-      items: [
-        {
-          variantId: '46719279923387',
-          qty: 6,
-        },
-        {
-          variantId: '46761017868475',
-          qty: 2,
-        },
-        {
-          variantId: '46719279988923',
-          qty: 4,
-        },
-      ],
-    },
-  ]);
+  const url = new URL(request.url);
+  const params = Object.fromEntries(url.searchParams.entries());
 
-  /*const modelYears = await getModelYearFromRequest(admin, testPayload);
-  if (modelYears.status === 'failure') {
-    throw (modelYears as ApiErrorResponseType).asResponse();
-  }*/
-
-  // return testPayload;
-
-  /* return getPreOrderItems(
-    customerGid as CustomerResponseType,
-    modelYears as VariantModelYearType,
-    testPayload,
-  ); */
   return {
-    testPayload,
-    items: getPreOrderItems(customerGid as CustomerResponseType, testPayload),
+    customerGid,
+    params,
+    initialQuantities: {
+      'gid://shopify/ProductVariant/43422804475983': { W1: 2, W3: 1 },
+      'gid://shopify/ProductVariant/43422804508751': { W2: 3, W3: 4 },
+      'gid://shopify/ProductVariant/43422804541519': { W1: 5, W2: 6, W3: 7 },
+    },
   };
-  // End TESTING Payload.
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -147,7 +100,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     draftPreOrders,
     getDraftOrderInputParams(getPreOrderDraftOrderInputs()),
   );
-  const saveDraftOrderResponse = await saveDraftOrder(saveDraftsGen, draftPreOrders);
+  const saveDraftOrderResponse = await saveDraftOrder(
+    saveDraftsGen,
+    draftPreOrders,
+  );
 
   if (saveDraftOrderResponse.status === 'failure') {
     return (saveDraftOrderResponse as ApiErrorResponseType).asJson();
