@@ -11,7 +11,7 @@ import {
   apiErrorResponse,
   type ApiErrorResponseType,
 } from '../../lib/httpUtils.server';
-import { PreOrderRequestSchema } from '../../lib/schemas';
+import { PreOrderRequestSchema, DraftOrderLoaderQuerySchema } from '../../lib/schemas';
 import { getPreOrderItems } from 'app/lib/preOrderItems';
 import {
   getDraftOrderInputParams,
@@ -25,6 +25,7 @@ import {
 } from 'app/api/admin/fetchDraftOrdersByQuery.server';
 import { getDraftOrderActions } from 'app/lib/draftOrders';
 import { getDraftOrderTagAction } from 'app/lib/preOrderTags';
+import { getDraftOrderQueryParams } from 'app/lib/loaderParams';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.public.appProxy(request);
@@ -37,12 +38,17 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     throw (customerGid as ApiErrorResponseType).asResponse();
   }
 
-  const url = new URL(request.url);
-  const params = Object.fromEntries(url.searchParams.entries());
+  let parsedQueryParams = null;
+  try {
+    parsedQueryParams = DraftOrderLoaderQuerySchema.parse(getDraftOrderQueryParams(request));
+  } catch(err) {
+    //TODO - Discuss with Nic. We can return zod formatted errors.
+    throw apiErrorResponse(err as Error).asResponse();
+  }
 
   return {
     customerGid,
-    params,
+    params: parsedQueryParams,
     initialQuantities: {
       'gid://shopify/ProductVariant/43422804475983': { W1: 2, W3: 1 },
       'gid://shopify/ProductVariant/43422804508751': { W2: 3, W3: 4 },

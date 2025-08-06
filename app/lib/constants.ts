@@ -27,7 +27,16 @@ const DRAFT_ORDER_ACTION = [
 ] as const;
 const DraftOrderActionSchema = z.enum(DRAFT_ORDER_ACTION);
 
+export const DRAFT_ORDER_LOADER_QUERY_PARAM_KEYS = [
+  'product_model_year',
+  'window_labels',
+] as const;
+const DraftOrderLoaderQueryParamsSchema = z.enum(DRAFT_ORDER_LOADER_QUERY_PARAM_KEYS);
+
 export type ApiResponseStatus = z.infer<typeof ApiResponseSchema>;
 export type ValidationErrorType = z.infer<typeof ValidationErrorSchema>;
 export type CustomErrorClassType = z.infer<typeof CustomErrorClassSchema>;
 export type DraftOrderActionType = z.infer<typeof DraftOrderActionSchema>;
+export type DraftOrderLoaderQueryParamsType = z.infer<
+  typeof DraftOrderLoaderQueryParamsSchema
+>;
