@@ -30,7 +30,7 @@ export async function fetchCollection({
   });
 
   if (!response.ok) {
-    throw new Error('Network response was not ok');
+    throw new Error('Failed to fetch products: network error');
   }
 
   const data: CollectionQuery = await response.json();
@@ -55,7 +55,7 @@ export async function fetchCollection({
   return { products, availableFilters };
 }
 
-export function useProducts({
+export function useProductsQuery({
   collectionHandle,
   sortKey,
   filters: appliedFilters,

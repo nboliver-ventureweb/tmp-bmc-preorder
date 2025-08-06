@@ -8,41 +8,57 @@ import type { Product } from '../types/storefront';
 import { useApp } from '../hooks/useApp';
 import type { FormValues, VariantQuantities } from '../types/schema';
 import { FormValuesSchema } from '../types/schema';
-import { PROXY_ROUTES } from '../lib/constants';
+import { useDraftOrdersMutation } from '../hooks/useDraftOrders';
 
 type PreorderFormProps = {
-  initialData: InitialDataType;
+  initialProductData: InitialDataType;
+  initialQuantities: FormValues;
   products: Product[];
 };
 
-// TODO inject initial quantity values from existing draft orders
+/**
+ * `initialProductData` passes in all the products from the collection, in order
+ * to set up the default form values. We then augment with the initial quantities
+ * from existing draft orders, if any.
+ */
 const getDefaultFormValues = (
-  initialData: InitialDataType,
+  initialProductData: InitialDataType,
+  initialQuantities: FormValues,
   orderWindows: PreorderWindow[],
 ): FormValues => {
-  if (!initialData || !initialData.products) {
+  if (!initialProductData || !initialProductData.products) {
     return {};
   }
-  const variants = initialData.products.flatMap((product) => product.variants);
+  const variants = initialProductData.products.flatMap(
+    (product) => product.variants,
+  );
 
-  const initialQuantities: FormValues = {};
+  const initialFormValues: FormValues = {};
 
   for (const variant of variants) {
     const windowQuantities: VariantQuantities = {} as VariantQuantities;
 
     for (const window of orderWindows) {
       const { label } = window;
-      windowQuantities[label] = 0;
+      // Set the initial quantity for each variant in each window
+      // to the value from initialQuantities, or 0 if not set.
+      // This allows us to pre-populate the form with existing draft order quantities.
+      windowQuantities[label] = initialQuantities[variant.id]?.[label] || 0;
     }
-    initialQuantities[variant.id] = windowQuantities;
+    initialFormValues[variant.id] = windowQuantities;
   }
 
-  return initialQuantities;
+  return initialFormValues;
 };
 
-export function PreorderForm({ initialData, products }: PreorderFormProps) {
+export function PreorderForm({
+  initialProductData,
+  initialQuantities,
+  products,
+}: PreorderFormProps) {
   const { orderWindows, settings } = useApp();
   const { productModelYear } = settings;
+  const mutation = useDraftOrdersMutation();
 
   const formMethods = useForm<FormValues>({
     resolver: zodResolver(FormValuesSchema),
@@ -52,55 +68,43 @@ export function PreorderForm({ initialData, products }: PreorderFormProps) {
 
   // Reset form with default values when initialData changes, otherwise values will be undefined
   useEffect(() => {
-    const defaultValues = getDefaultFormValues(initialData, orderWindows);
+    const defaultValues = getDefaultFormValues(
+      initialProductData,
+      initialQuantities,
+      orderWindows,
+    );
     reset(defaultValues);
-  }, [initialData, orderWindows, reset]);
+  }, [initialProductData, initialQuantities, orderWindows, reset]);
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    console.log('Form submitted with data:', data);
+    const variantsWithValues = Object.entries(data).filter(([, quantities]) => {
+      return Object.values(quantities).some(
+        (quantity) => quantity !== undefined && quantity > 0,
+      );
+    });
 
-    const payload = orderWindows
-      .map(({ label: windowLabel, startDate }) => {
-        const items = Object.entries(data)
-          .map(([variantId, quantities]) => {
-            const qty = quantities[windowLabel];
-            if (qty !== undefined) {
-              return { variantId, qty };
-            }
+    const payload = orderWindows.map(({ label: windowLabel, startDate }) => {
+      const items = variantsWithValues
+        .map(([variantId, quantities]) => {
+          const qty = quantities[windowLabel];
+          if (qty === undefined || qty === 0) {
             return null;
-          })
-          .filter(Boolean);
+          }
+          return { variantId, qty };
+        })
+        .filter(Boolean);
 
-        if (items.length === 0) {
-          return null;
-        }
+      return {
+        productModelYear,
+        startDate,
+        windowLabel,
+        items,
+      };
+    });
 
-        return {
-          productModelYear,
-          startDate,
-          windowLabel,
-          items,
-        };
-      })
-      .filter(Boolean);
+    console.log('Draft order create / update payload:', payload);
 
-    console.log(payload);
-
-    try {
-      const response = await fetch(PROXY_ROUTES.draftOrders, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const result = await response.json();
-      console.log('Draft order updated successfully:', result);
-    } catch (error) {
-      // TODO add user feedback if error occurs
-      console.error('Error submitting preorder form:', error);
-    }
+    mutation.mutateAsync(payload);
   };
 
   return (
