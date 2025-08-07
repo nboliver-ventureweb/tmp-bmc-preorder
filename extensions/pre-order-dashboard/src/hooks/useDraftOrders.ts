@@ -25,39 +25,51 @@ async function fetchDraftOrders({
   productModelYear,
   windowLabels,
 }: FetchDraftOrdersParams): Promise<FormValues> {
-  const response = await fetch(
-    `${PROXY_ROUTES.draftOrders}?product_model_year=${productModelYear}&window_labels=${windowLabels.join(',')}`,
-  );
+  try {
+    const response = await fetch(
+      `${PROXY_ROUTES.draftOrders}?product_model_year=${productModelYear}&window_labels=${windowLabels.join(',')}`,
+    );
 
-  const json = await response.json();
+    const json = await response.json();
 
-  if (!response.ok) {
-    const { error } = json;
-    throw new Error(error);
+    if (!response.ok) {
+      const { error } = json;
+      throw new Error(error);
+    }
+
+    // TODO: add proper return data once loader is implemented
+    console.log('Draft orders fetched successfully:', json);
+    return json.initialQuantities || {};
+  } catch (error) {
+    console.error('Error in fetchDraftOrders:', error);
+    throw new Error('Failed to fetch preorder data.');
   }
-
-  // TODO: add proper return data once loader is implemented
-  console.log('Draft orders fetched successfully:', json);
-  return json.initialQuantities || {};
 }
 
 async function mutateDraftOrders(windowDataPayload: MutateDraftOrdersPayload) {
-  const response = await fetch(PROXY_ROUTES.draftOrders, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(windowDataPayload),
-  });
+  try {
+    const response = await fetch(PROXY_ROUTES.draftOrders, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(windowDataPayload),
+    });
 
-  const json = await response.json();
+    const json = await response.json();
 
-  if (!response.ok) {
-    const { error } = json;
-    throw new Error(error);
+    if (!response.ok) {
+      // Errors surfaced from our API are expected to be in this format
+      const { error } = json;
+      throw new Error(error);
+    }
+
+    return json;
+  } catch (error) {
+    // This could happen if there is a server error and the response is not in the expected json format
+    console.error('Error in mutateDraftOrders:', error);
+    throw new Error('Failed to save preorder.');
   }
-
-  return json;
 }
 
 export function useDraftOrdersQuery() {
