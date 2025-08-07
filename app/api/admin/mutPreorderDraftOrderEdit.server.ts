@@ -214,8 +214,8 @@ export const saveDraftOrder = async (
   items: Record<string, DraftPreOrderType>,
 ): Promise<SaveDraftPreOrderResponseType> => {
   const result = {} as Record<string, DraftPreOrderType>;
-  for await (const draftResponse of saveDraftResponses) {
-    try {
+  try {
+    for await (const draftResponse of saveDraftResponses) {
       if (!items[draftResponse.itemKey]) {
         continue;
       }
@@ -224,9 +224,9 @@ export const saveDraftOrder = async (
         ...items[draftResponse.itemKey],
         draftOrderId: draftResponse.draftId,
       };
-    } catch (err) {
-      return apiErrorResponse(err as Error, 400);
     }
+  } catch (err) {
+    return apiErrorResponse(err as Error, 400);
   }
 
   return {
