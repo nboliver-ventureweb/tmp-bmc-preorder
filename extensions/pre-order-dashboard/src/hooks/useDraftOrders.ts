@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PROXY_ROUTES } from '../lib/constants';
+import { DRAFT_ORDERS_QUERY_KEY, PROXY_ROUTES } from '../lib/constants';
 import { useApp } from './useApp';
 import type { AppSettings, PreorderWindow } from '../types/app';
 import type { FormValues } from '../types/schema';
+import { useToast } from './useToast';
 
 type FetchDraftOrdersParams = {
   productModelYear: AppSettings['productModelYear'];
@@ -20,24 +21,29 @@ type MutateDraftOrdersPayload = {
   } | null)[];
 }[];
 
-const key = 'draftOrders';
-
 async function fetchDraftOrders({
   productModelYear,
   windowLabels,
 }: FetchDraftOrdersParams): Promise<FormValues> {
-  const response = await fetch(
-    `${PROXY_ROUTES.draftOrders}?product_model_year=${productModelYear}&window_labels=${windowLabels.join(',')}`,
-  );
+  try {
+    const response = await fetch(
+      `${PROXY_ROUTES.draftOrders}?product_model_year=${productModelYear}&window_labels=${windowLabels.join(',')}`,
+    );
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch draft orders: network error');
+    const json = await response.json();
+
+    if (!response.ok) {
+      const { error } = json;
+      throw new Error(error);
+    }
+
+    // TODO: add proper return data once loader is implemented
+    console.log('Draft orders fetched successfully:', json);
+    return json.initialQuantities || {};
+  } catch (error) {
+    console.error('Error in fetchDraftOrders:', error);
+    throw new Error('Failed to fetch preorder data.');
   }
-
-  const data = await response.json();
-
-  console.log('Draft orders fetched successfully:', data);
-  return data.initialQuantities || {};
 }
 
 async function mutateDraftOrders(windowDataPayload: MutateDraftOrdersPayload) {
@@ -50,17 +56,19 @@ async function mutateDraftOrders(windowDataPayload: MutateDraftOrdersPayload) {
       body: JSON.stringify(windowDataPayload),
     });
 
+    const json = await response.json();
+
     if (!response.ok) {
-      throw new Error(`Failed to submit preorder form: ${response.statusText}`);
+      // Errors surfaced from our API are expected to be in this format
+      const { error } = json;
+      throw new Error(error);
     }
 
-    const result = await response.json();
-
-    console.log('Draft order updated successfully:', result);
-    return result;
+    return json;
   } catch (error) {
-    // TODO add user feedback if error occurs
-    console.error(error);
+    // This could happen if there is a server error and the response is not in the expected json format
+    console.error('Error in mutateDraftOrders:', error);
+    throw new Error('Failed to save preorder.');
   }
 }
 
@@ -70,7 +78,7 @@ export function useDraftOrdersQuery() {
   const windowLabels = orderWindows.map((window) => window.label);
 
   return useQuery({
-    queryKey: [key, productModelYear, windowLabels],
+    queryKey: [DRAFT_ORDERS_QUERY_KEY, productModelYear, windowLabels],
     queryFn: () =>
       fetchDraftOrders({
         productModelYear,
@@ -82,12 +90,22 @@ export function useDraftOrdersQuery() {
 
 export function useDraftOrdersMutation() {
   const queryClient = useQueryClient();
+  const toast = useToast();
 
   return useMutation({
+    mutationKey: [DRAFT_ORDERS_QUERY_KEY],
     mutationFn: mutateDraftOrders,
     // Invalidate and refetch draft orders after a successful mutation
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [key] });
+      queryClient.invalidateQueries({ queryKey: [DRAFT_ORDERS_QUERY_KEY] });
+      // TODO i18n
+      toast.success('Success', 'Preorder saved successfully.');
+    },
+    onError: (error) => {
+      toast.error(
+        'Error',
+        error.message || 'An error occurred while saving the preorder.',
+      );
     },
   });
 }

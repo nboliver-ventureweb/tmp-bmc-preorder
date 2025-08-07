@@ -1,13 +1,18 @@
+import clsx from 'clsx';
+
 interface LoadingSpinnerProps {
   isLoading: boolean;
+  className?: string;
 }
 
-export function LoadingSpinner({ isLoading }: LoadingSpinnerProps) {
+export function LoadingSpinner({ isLoading, className }: LoadingSpinnerProps) {
   if (!isLoading) {
     return null;
   }
   return (
-    <div className="inline-flex items-center justify-center">
+    <div
+      className={clsx(className ?? 'inline-flex items-center justify-center')}
+    >
       <svg
         aria-hidden="true"
         className="animate-spin w-8 h-8"

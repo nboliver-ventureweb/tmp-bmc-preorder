@@ -18,32 +18,22 @@ export function Layout() {
   const [initialProductData, setInitialProductData] =
     useState<InitialDataType>(null);
 
-  const {
-    data: dataDraftOrders,
-    isPending: isPendingDraftOrders,
-    isError: isErrorDraftOrders,
-    error: errorDraftOrders,
-  } = useDraftOrdersQuery();
+  const draftOrdersQuery = useDraftOrdersQuery();
 
-  const {
-    data: dataProducts,
-    isPending: isPendingProducts,
-    isError: isErrorProducts,
-    error: errorProducts,
-    isFetching: isFetchingProducts,
-  } = useProductsQuery({
+  const productsQuery = useProductsQuery({
     collectionHandle,
     sortKey,
     filters: appliedFilters,
   });
 
+  // Set initial product data when productsQuery is successful and initialProductData is not set
   useEffect(() => {
-    if (dataProducts && !initialProductData) {
-      setInitialProductData(dataProducts);
+    if (productsQuery.data && !initialProductData) {
+      setInitialProductData(productsQuery.data);
     }
-  }, [dataProducts, initialProductData]);
+  }, [productsQuery.data, initialProductData]);
 
-  if (isPendingProducts || isPendingDraftOrders) {
+  if (productsQuery.isPending || draftOrdersQuery.isPending) {
     return (
       <div className="p-10 flex items-center justify-center">
         <LoadingSpinner isLoading={true} />
@@ -51,18 +41,18 @@ export function Layout() {
     );
   }
 
-  const ErrorMessage = ({ error }: { error: typeof errorProducts }) => (
+  const ErrorMessage = ({ error }: { error: typeof productsQuery.error }) => (
     <Alert>{error instanceof Error ? error.message : String(error)}</Alert>
   );
 
-  if (isErrorProducts) {
-    return <ErrorMessage error={errorProducts} />;
+  if (productsQuery.isError) {
+    return <ErrorMessage error={productsQuery.error} />;
   }
-  if (isErrorDraftOrders) {
-    return <ErrorMessage error={errorDraftOrders} />;
+  if (draftOrdersQuery.isError) {
+    return <ErrorMessage error={draftOrdersQuery.error} />;
   }
 
-  if (!dataProducts || !dataProducts.products) {
+  if (!productsQuery.data || !productsQuery.data.products) {
     return (
       <div className="page-width page-content text-center">
         <header className="section-header section-header--404">
@@ -77,7 +67,7 @@ export function Layout() {
     );
   }
 
-  const { products, availableFilters } = dataProducts || {};
+  const { products, availableFilters } = productsQuery.data;
 
   return (
     <div>
@@ -88,13 +78,13 @@ export function Layout() {
         <p>Collection Handle: {collectionHandle}</p>
         <div className="collection-list">
           <Filters
-            isLoading={isFetchingProducts}
+            isLoading={productsQuery.isFetching}
             availableFilters={availableFilters}
           />
 
           <PreorderForm
             initialProductData={initialProductData}
-            initialQuantities={dataDraftOrders}
+            initialQuantities={draftOrdersQuery.data}
             products={products}
           />
         </div>

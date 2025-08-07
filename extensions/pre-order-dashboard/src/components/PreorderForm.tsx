@@ -66,7 +66,10 @@ export function PreorderForm({
 
   const { handleSubmit, reset } = formMethods;
 
-  // Reset form with default values when initialData changes, otherwise values will be undefined
+  // Reset form with default values when initialProductData or initialQuantities change.
+  // For initialProductData, this happens when the productsQuery first fetches data.
+  // For initialQuantities, this happens when the draftOrdersQuery fetches data, and when the
+  // query is invalidated after a mutation.
   useEffect(() => {
     const defaultValues = getDefaultFormValues(
       initialProductData,
@@ -104,7 +107,7 @@ export function PreorderForm({
 
     console.log('Draft order create / update payload:', payload);
 
-    mutation.mutateAsync(payload);
+    await mutation.mutateAsync(payload);
   };
 
   return (

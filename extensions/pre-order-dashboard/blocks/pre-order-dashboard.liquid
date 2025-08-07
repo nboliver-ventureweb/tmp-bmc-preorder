@@ -1,5 +1,12 @@
 {%- render 'vite-tag' with '@/main.tsx' -%}
 
+<style>
+  /* Hide dealer price toggle on preorder pages */
+  .dealer-price-toggle {
+    display: none;
+  }
+</style>
+
 <script type='application/json' id='pre-order-dashboard-settings'>
   {
     "collectionHandle": {{ block.settings.collection.handle | json }},
