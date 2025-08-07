@@ -57,7 +57,6 @@ async function mutateDraftOrders(windowDataPayload: MutateDraftOrdersPayload) {
     throw new Error(error);
   }
 
-  console.log('Draft order updated successfully:', json);
   return json;
 }
 
@@ -87,7 +86,8 @@ export function useDraftOrdersMutation() {
     // Invalidate and refetch draft orders after a successful mutation
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [DRAFT_ORDERS_QUERY_KEY] });
-      toast.success('Success', 'Draft order updated successfully.');
+      // TODO i18n
+      toast.success('Success', 'Preorder saved successfully.');
     },
     onError: (error) => {
       toast.error(
