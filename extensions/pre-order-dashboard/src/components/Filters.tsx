@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
+import { useIsMutating } from '@tanstack/react-query';
+
 import type { Filter } from '../types/storefront';
 import { FilterGroup } from './FilterGroup';
 import { LoadingSpinner } from './LoadingSpinner';
 import { useFilters } from '../hooks/useFilters';
+import { DRAFT_ORDERS_QUERY_KEY } from '../lib/constants';
 
 interface FiltersProps {
   isLoading: boolean;
@@ -11,6 +14,10 @@ interface FiltersProps {
 }
 
 export function Filters({ isLoading, availableFilters }: FiltersProps) {
+  const isMutating = useIsMutating({
+    mutationKey: [DRAFT_ORDERS_QUERY_KEY],
+  });
+  const isSaving = isMutating > 0;
   const { appliedFilters, toggleFilter, setSortKey } = useFilters();
   const [isOpen, setIsOpen] = useState(false);
   const toggleFilterDrawer = () => {
@@ -50,9 +57,14 @@ export function Filters({ isLoading, availableFilters }: FiltersProps) {
           <button
             type="submit"
             form="PreOrderForm"
-            className="btn btn--tertiary"
+            className="btn btn--tertiary relative"
+            disabled={isSaving}
           >
             Save for Later
+            <LoadingSpinner
+              isLoading={isSaving}
+              className="inline-flex items-center justify-center absolute inset-0"
+            />
           </button>
           <button type="submit" form="PreOrderForm" className="btn">
             <span className="text-white">Submit</span>

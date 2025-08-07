@@ -7,6 +7,7 @@ import { AppProvider } from './context/AppContext';
 import { Layout } from './components/Layout';
 import type { AppSettings } from './types/app';
 import './styles/pre-order-dashboard.css';
+import { ToastProvider } from './context/ToastContext';
 
 const queryClient = new QueryClient();
 
@@ -18,9 +19,11 @@ function App({ settings }: AppProps) {
   return (
     <AppProvider settings={settings}>
       <QueryClientProvider client={queryClient}>
-        <FilterProvider>
-          <Layout />
-        </FilterProvider>
+        <ToastProvider maxToasts={5}>
+          <FilterProvider>
+            <Layout />
+          </FilterProvider>
+        </ToastProvider>
         <ReactQueryDevtools initialIsOpen />
       </QueryClientProvider>
     </AppProvider>

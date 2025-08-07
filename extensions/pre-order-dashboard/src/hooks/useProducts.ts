@@ -3,7 +3,7 @@ import { flattenConnection } from '@shopify/hydrogen-react';
 import type { CollectionQuery } from '../../../../app/types/storefront.generated';
 import type { ProductCollectionSortKeys } from '@shopify/hydrogen-react/storefront-api-types';
 import type { FilterValue } from '../types/storefront';
-import { PROXY_ROUTES } from '../lib/constants';
+import { PRODUCTS_QUERY_KEY, PROXY_ROUTES } from '../lib/constants';
 
 interface UseProductsParams {
   collectionHandle: string | null;
@@ -30,7 +30,9 @@ export async function fetchCollection({
   });
 
   if (!response.ok) {
-    throw new Error('Failed to fetch products: network error');
+    throw new Error(
+      `Failed to fetch products. ${response.status}: ${response.statusText}`,
+    );
   }
 
   const data: CollectionQuery = await response.json();
@@ -81,7 +83,7 @@ export function useProductsQuery({
     .filter((filter) => filter !== null && filter !== undefined);
 
   return useQuery({
-    queryKey: ['products', collectionHandle, sortKey, filters, reverse],
+    queryKey: [PRODUCTS_QUERY_KEY, collectionHandle, sortKey, filters, reverse],
     queryFn: () =>
       fetchCollection({
         collectionHandle,

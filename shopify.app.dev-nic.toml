@@ -3,7 +3,7 @@
 client_id = "c3c6e7e3881b0c7eac08535bc39aca17"
 name = "BMC Preorder App Dev Nic "
 handle = "bmc-preorder-app-dev-nic"
-application_url = "https://usb-purchases-hair-dale.trycloudflare.com"
+application_url = "https://fuel-scanners-wind-wallpaper.trycloudflare.com"
 embedded = true
 
 [build]
@@ -18,10 +18,10 @@ api_version = "2025-07"
 scopes = "read_customers,unauthenticated_read_product_listings,unauthenticated_read_product_inventory,write_app_proxy,write_products,write_draft_orders"
 
 [auth]
-redirect_urls = ["https://usb-purchases-hair-dale.trycloudflare.com/auth/callback", "https://usb-purchases-hair-dale.trycloudflare.com/auth/shopify/callback", "https://usb-purchases-hair-dale.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://fuel-scanners-wind-wallpaper.trycloudflare.com/auth/callback", "https://fuel-scanners-wind-wallpaper.trycloudflare.com/auth/shopify/callback", "https://fuel-scanners-wind-wallpaper.trycloudflare.com/api/auth/callback"]
 
 [app_proxy]
-url = "https://usb-purchases-hair-dale.trycloudflare.com"
+url = "https://fuel-scanners-wind-wallpaper.trycloudflare.com"
 subpath = "pre-order"
 prefix = "apps"
 

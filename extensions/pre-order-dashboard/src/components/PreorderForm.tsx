@@ -104,7 +104,7 @@ export function PreorderForm({
 
     console.log('Draft order create / update payload:', payload);
 
-    mutation.mutateAsync(payload);
+    await mutation.mutateAsync(payload);
   };
 
   return (
